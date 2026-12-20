@@ -14,10 +14,22 @@
       button.title=dark?'切换浅色模式':'切换深色模式';
       document.dispatchEvent(new Event('themechange'));
     }
-    button.addEventListener('click',()=>{
-      html.dataset.theme=html.dataset.theme==='dark'?'light':'dark';
-      try{localStorage.setItem(key,html.dataset.theme)}catch{}
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    let desired=html.dataset.theme==='dark';
+    function apply(){
+      const theme=desired?'dark':'light';
+      if(html.dataset.theme===theme)return;
+      html.dataset.theme=theme;
+      try{localStorage.setItem(key,theme)}catch{}
       sync();
+    }
+    button.addEventListener('click',()=>{
+      desired=!desired;
+      if(!reduced.matches&&window.runThemeSweep){
+        try{if(window.runThemeSweep(button,desired,apply))return}
+        catch(error){console.warn('Theme animation unavailable',error)}
+      }
+      apply();
     });
     sync();
   },{once:true});

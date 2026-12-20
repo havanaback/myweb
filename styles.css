@@ -6,7 +6,8 @@
 }
 :root{--paper:#f5f5f5;--typeface:"Intro Serif","Noto Serif SC","Songti SC",SimSun,serif}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;background:var(--paper);color:#111211}
+html{scroll-behavior:smooth;background:var(--paper);color:#111211;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
 body{margin:0;font:450 16px/1.9 var(--typeface)}
 main{isolation:isolate}
 #home>canvas{z-index:-2;pointer-events:none}
@@ -466,3 +467,5 @@ html:has(#source-note[open]){overflow:hidden}
  #source-note[open]{animation:note-in .24s ease-out}
  @keyframes note-in{from{opacity:0;transform:translateY(9px) scale(.97)}}
 }
+
+body>canvas:is([data-glass-gather],[data-sweep-band]){image-rendering:auto}
