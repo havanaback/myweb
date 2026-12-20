@@ -393,7 +393,8 @@ html[data-theme=dark]{
 }
 @media(max-height:760px){#home{min-height:740px}.intro{margin-bottom:10vh}}
 #home nav{display:grid;grid-template-columns:repeat(2,92px);gap:16px 18px;width:max-content}
-#home nav #ignite{grid-column:1/-1;font-weight:400}
+#home nav :is(#ignite,#weather){grid-column:1/-1;height:50px;font-weight:400}
+@media(max-width:520px){#home nav :is(#ignite,#weather){height:46px}}
 #home nav #weather{
   position:relative;isolation:isolate;min-height:44px;font:400 16px/1.2 "Segoe UI",Arial,sans-serif;
   background:linear-gradient(165deg,#fff5,#ced3dd30 60%,#fff6);

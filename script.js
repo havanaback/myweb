@@ -210,7 +210,7 @@ hero.onpointerdown=e=>{
   else point(e);
 };
 window.addEventListener('keydown',e=>{
-  if(e.target===level)return;
+  if(e.target===level||document.querySelector('dialog[open]'))return;
   if(e.defaultPrevented||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||hero.getBoundingClientRect().bottom<innerHeight*.5)return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(target+(e.key==='ArrowLeft'?-22:22))}
   if(e.code==='Space'&&!e.target.closest('button,a')){e.preventDefault();umbrella.click()}

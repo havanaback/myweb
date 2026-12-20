@@ -10,6 +10,9 @@
 <script src="theme.js"></script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="tactile/TactilePushButton.css">
+<link rel="stylesheet" href="badge.css">
+<script src="badge-glass/engine.js" defer></script>
+<script src="badge.js" defer></script>
 <script src="script.js" defer></script>
 <script src="retro/RetroComputerCordEngine.js" defer></script>
 <script src="retro/start.js" defer></script>
@@ -30,9 +33,11 @@
 <div class="intro">
 <h1>我写代码，也写故事<span>。</span></h1>
 <p>我在广东白云学院读软件工程。<br>课余我写小说，也独立开发游戏。<br class="narrow tablet">在游戏里，你可以去海岛打高尔夫，<br class="narrow">也可以在小镇上接单画海报。<br>离开电脑，我喜欢带着相机扫街，<br class="narrow">或是给自己冲一杯咖啡。</p>
-<nav><button id="weather" type="button" popovertarget="quick-menu" aria-controls="quick-menu" lang="en">Menu</button>
+<nav>
+<button type="button" id="badge-open" class="tactile-push" aria-haspopup="dialog" aria-controls="badge-dialog"><span class="tactile-face"><span class="tactile-label">工牌</span></span></button>
 <button type="button" id="theme-switch" class="tactile-push" aria-pressed="false" aria-label="深色模式"><span class="tactile-face"><span class="tactile-label">dark</span></span></button>
 <a id="ignite" href="#experience" aria-label="我的经历，轻点查看，长按 2.2 秒点燃转场" title="轻点查看，长按 2.2 秒点燃转场"><span>我的经历 · 长按</span><span class="charge" aria-hidden="true">我的经历 · 长按</span></a>
+<button id="weather" type="button" popovertarget="quick-menu" aria-controls="quick-menu" lang="en">Menu</button>
 </nav>
 <button id="umbrella" aria-pressed="true"><i></i><span>雨伞已打开，点击收起</span></button>
 
@@ -161,6 +166,7 @@
       <li>文字选区开花 · <a href="https://leibox.pantoria.cn/docs/animations/selection-flower">LeiBox 示例</a></li>
       <li>玻璃菜单与雨量滑块 · <a href="https://github.com/bilalgursen/liquid-glass">Liquid Glass</a></li>
       <li>主题切换 · <a href="https://github.com/leishifu666/LeiBox/blob/021b400375a4dd7ae896a3bd29d026719be81701/src/lib/liquid-glass/theme-turn.ts">LeiBox / Liquid Glass</a> · <a href="THEME-LICENSE.txt">许可说明</a></li>
+      <li>工卡按钮 · <a href="https://github.com/bilalgursen/liquid-glass">Liquid Glass UI</a> · <a href="badge-glass/LICENSE">MIT 许可证</a></li>
       <li>本站内嵌字体 · <a href="fonts/OFL.txt">SIL 开放字体许可证</a></li>
     </ul>
     <p>公开链接、署名、免费提供或改写实现，本身都不等于取得受保护内容的使用授权。许可不明确时，应在公开发布或再次分发前取得权利人授权，或改用独立制作且权利清楚的替代内容。</p>
@@ -193,4 +199,21 @@
     <a href="#retro">Retro Computer</a><a href="#game-thought">Game Ideas</a>
   </div>
 </div>
+<dialog id="badge-dialog" aria-label="Havana 的工牌" aria-describedby="badge-help">
+  <div class="pass-panel">
+    <canvas class="pass-grid" aria-hidden="true"></canvas>
+    <div id="badge-help">拖动工牌，松手后回摆。轻点或按空格翻面，方向键摆动，Esc 关闭。</div>
+    <div class="pass-actions">
+      <button type="button" id="pass-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c0-7 3-11 11-11V3l8 8-8 8v-5c-5 0-8 1-11 5Z"/></svg>分享工卡</button>
+      <button type="button" id="pass-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 14v5q0 2 2 2h14q2 0 2-2v-5"/></svg>保存工卡海报</button>
+    </div>
+    <output class="pass-status" role="status"></output>
+  </div>
+  <canvas class="pass-strap" aria-hidden="true"></canvas>
+  <button type="button" class="pass-card" aria-label="Havana，软件工程，点击翻面" aria-describedby="badge-help" autofocus>
+    <canvas class="pass-front" aria-hidden="true"></canvas>
+    <canvas class="pass-back" aria-hidden="true"></canvas>
+  </button>
+  <button type="button" class="pass-close" aria-label="关闭工牌"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+</dialog>
 </body></html>
