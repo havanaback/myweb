@@ -1,0 +1,53 @@
+.desk-pair{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.15fr);align-items:center;width:min(1380px,96%);margin:auto;column-gap:3%}
+.desk-pair #retro .retro-cord{width:100%;min-height:0}
+#game-thought{padding:64px 18px 68px;min-width:0;min-height:0}
+.tn{container-type:inline-size;position:relative;color:var(--text,#222);font:16px/1.5 Inter,Arial,Helvetica,sans-serif;--dim:#77777b}
+[data-theme=dark] .tn{--dim:#aaa9a8}
+.tn [hidden]{display:none!important}
+.tn button{display:inline-grid;place-items:center;cursor:pointer;background:none;border:0;padding:0;color:var(--dim);font:inherit;min-width:30px;min-height:32px}
+.tn button:hover,.tn button[aria-pressed=true]{color:inherit}
+.tn button[aria-pressed=true] svg{fill:currentColor}
+.tn :focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.tn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.tn-head,.tn-title{display:flex;align-items:center;gap:12px}
+.tn-head{font-size:clamp(16px,2.55cqw,19px);letter-spacing:.25px}
+.tn-head div{flex:1}
+.tn .tn-pause{width:36px;height:36px;background:var(--text,#111);border-radius:50%}
+.tn-pause svg{stroke:none;fill:var(--paper,#fff);width:26px;height:26px}
+.tn-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .6s}
+.tn-inner{display:grid;grid-template-columns:49% 51%;min-height:0;overflow:hidden}
+.tn canvas{position:static;display:block;width:100%;height:auto;align-self:center;touch-action:pan-y;cursor:grab;color:#2a2a2e;transition:opacity .2s}
+[data-theme=dark] .tn canvas{color:#e6e5e2}
+.tn canvas:active{cursor:grabbing}
+.tn canvas:focus-visible{outline-offset:-3px}
+.tn-log{padding:6cqw 0 3cqw 30px;font-size:clamp(14px,2cqw,16px);transition:transform .3s,opacity .3s}
+.tn-title{font-weight:600;margin-bottom:16px;position:relative}
+.tn-title span{position:absolute;left:-30px;display:grid;grid-template-columns:repeat(3,5px);gap:2px}
+.tn i{height:5px;background:currentColor;animation:tn-breathe 1.1s infinite alternate}
+@keyframes tn-breathe{from{opacity:.16}to{opacity:.96}}
+.tn:is(.frozen,.closed) *{animation-play-state:paused}
+.tn time{font-variant-numeric:tabular-nums;color:var(--dim);font-weight:400}
+.tn-lines>div{animation:tn-line .3s both;margin-bottom:10px}
+.tn-lines>div:not(:last-child){color:var(--dim)}
+@keyframes tn-line{from{filter:blur(3px);opacity:0;transform:translateY(5px)}}
+.tn-status{position:absolute;top:100%;font-size:14px}
+.tn.still *{animation:none;transition:none}
+@media(max-width:1040px){
+ .desk-pair{display:block;width:100%}
+ .desk-pair #retro .retro-cord{min-height:0}
+ #game-thought{max-width:720px;margin:auto;padding:0 24px 24px;min-height:0}
+}
+@container (max-width:530px){
+ .tn-inner{grid-template-columns:100%}
+ .tn canvas{width:min(100%,300px);margin:auto}
+ .tn-log{padding-top:0;min-height:245px}
+ .tn button{min-width:36px;min-height:36px}
+ .tn-head{gap:6px}
+}
+.desk-pair #retro .rc-column{padding-bottom:0;border:0}
+.desk-pair .desk-links{grid-column:1/-1;position:relative;padding:0 0 64px;text-align:center}
+.desk-links .rc-social{justify-content:center;margin:0;gap:14px}
+.desk-links .rc-social button{background:none;border:none;padding:0;width:36px;height:36px;color:var(--body,#555)}
+.desk-links .rc-social button:hover{color:#4679d5}
+.desk-links .rc-feedback{width:100%;bottom:32px;color:var(--body,#555);font:13px Arial,sans-serif}
+@media(max-width:1040px){.desk-links .rc-social{gap:7px}}
