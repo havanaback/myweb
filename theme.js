@@ -15,6 +15,13 @@
       document.dispatchEvent(new Event('themechange'));
     }
     const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    // Precompile both shaders without capturing the moving rain or entrance.
+    function prepare(){
+      if(reduced.matches||document.hidden||!document.startViewTransition)return;
+      try{window.prepareThemeSweep?.()}catch{/* Keep the normal click fallback. */}
+    }
+    if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:2200});
+    else setTimeout(prepare,900);
     let desired=html.dataset.theme==='dark';
     function apply(){
       const theme=desired?'dark':'light';
