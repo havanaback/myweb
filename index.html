@@ -23,6 +23,8 @@
 <script src="ParticleScroll.js" defer></script>
 <script src="InlineTextMorph.js" defer></script>
 <script src="gallery-art.js" defer></script>
+<link rel="stylesheet" href="portfolio/orbit.css">
+<script src="portfolio/orbit.js" defer></script>
 <script src="gallery.js" defer></script>
 <script src="lookbook.js" defer></script>
 <script src="burn.js" defer></script>
@@ -144,6 +146,17 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 </section>
 
 </div>
+<div role="region" aria-labelledby="works-title">
+<section id="portfolio">
+  <div class="work-stage">
+    <div class="work-ring"></div>
+    <div class="work-center">
+      <h2 id="works-title">作品集大全</h2>
+      <span aria-live="polite">点击封面放大预览</span>
+      <button type="button" aria-label="暂停旋转">Ⅱ</button>
+    </div>
+  </div>
+</section>
 <section id="gallery" aria-label="悬挂画廊"></section>
 <section id="lookbook" aria-label="穿搭展示" data-view="ring">
   <div class="look-views" role="group" aria-label="切换展示方式">
@@ -158,7 +171,15 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 <section id="game-thought" lang="en" aria-label="Game design notes"></section>
 <div class="desk-links"></div>
 </div>
+</div>
 </main>
+<dialog id="work-preview" aria-labelledby="work-name">
+  <img alt="">
+  <div><button type="button" aria-label="上一件作品">←</button>
+  <span id="work-name" aria-live="polite"></span>
+  <button type="button" aria-label="下一件作品">→</button></div>
+  <button type="button" aria-label="关闭预览" autofocus>×</button>
+</dialog>
 <footer class="site-footer">
   <div class="site-credit">© 2026 Havana</div>
   <div><strong>仅供学习使用。</strong> <span class="rights">第三方设计、代码与素材的权利归原权利人所有，使用须遵守其许可。</span></div>
@@ -172,6 +193,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
     <h3>逐项核对来源</h3>
     <p>部分交互参考了 LeiBox 收录的示例。收录平台、原设计者和代码作者可能不同。以下是目前已知的部分来源，尚未逐项核实全部授权。</p>
     <ul>
+      <li>作品集环形布局 · <a href="https://github.com/leishifu666/LeiBox/tree/main/src/components/not-found-experiments">LeiBox / Not Found Experiments</a></li>
       <li>文字选区开花 · <a href="https://leibox.pantoria.cn/docs/animations/selection-flower">LeiBox 示例</a></li>
       <li>玻璃菜单与雨量滑块 · <a href="https://github.com/bilalgursen/liquid-glass">Liquid Glass</a></li>
       <li>主题切换 · <a href="https://github.com/leishifu666/LeiBox/blob/021b400375a4dd7ae896a3bd29d026719be81701/src/lib/liquid-glass/theme-turn.ts">LeiBox / Liquid Glass</a> · <a href="THEME-LICENSE.txt">许可说明</a></li>
@@ -204,6 +226,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
     <a href="#home">Home</a><a href="#experience">Experience</a>
     <a href="#projects">Projects</a><a href="#skills">Skills</a>
     <a href="#education">Education</a><a href="#life">Beyond Code</a>
+    <a href="#portfolio">Portfolio</a>
     <a href="#gallery">Gallery</a><a href="#lookbook">Lookbook</a>
     <a href="#retro">Retro Computer</a><a href="#game-thought">Game Ideas</a>
   </div>
