@@ -8,6 +8,7 @@
 <meta name="description" content="我在广东白云学院读软件工程。这里记录了我的后端开发与系统运维实习、AI 应用项目，以及我做的游戏和写的小说。">
 <script defer src="theme-sweep.js"></script>
 <script src="theme.js"></script>
+<script src="entrance.js" defer></script>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="tactile/TactilePushButton.css">
 <link rel="stylesheet" href="badge.css">
@@ -27,6 +28,14 @@
 <script src="burn.js" defer></script>
 </head>
 <body>
+<button id="entrance" type="button" aria-label="跳过推门开场" hidden></button>
+<script>
+if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scrollY===0){
+  const curtain=document.getElementById('entrance');
+  curtain.hidden=false;
+  setTimeout(()=>{if(!curtain.onclick)curtain.hidden=true},5000);
+}
+</script>
 <main>
 <section id="home" aria-label="个人介绍">
 <canvas aria-hidden="true"></canvas>

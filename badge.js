@@ -214,7 +214,7 @@
     artReady=new Promise(resolve=>{
       const script=document.createElement('script');
       script.avatar=portrait;
-      portrait.onload=()=>{paintFace(front,false);resolve()};
+      portrait.onload=()=>{if(dialog.open)paintFace(front,false);resolve()};
       script.onerror=portrait.onerror=()=>{notify('头像读取失败，已使用字母头像');resolve()};
       if(location.protocol==='file:'){
         script.src='./badge-art.js';
@@ -317,7 +317,11 @@
     const bottomRoom=h<510?95:115;
     scale=max(.12,min(panel.offsetWidth*.59/256,panel.offsetHeight/636,(panel.offsetHeight-bottomRoom)/500));
     anchorX=w/2;anchorY=(h-panel.offsetHeight)/2+panel.offsetHeight*.05;
-    paintFace(front,false);paintFace(back,true);
+    const faceKey=[scale,dpr,portrait.naturalWidth].join('/');
+    if(front.dataset.size!==faceKey){
+      paintFace(front,false);paintFace(back,true);
+      front.dataset.size=faceKey;
+    }
     render();
   }
   function spring(key,target,k,damping,dt) {
@@ -484,12 +488,29 @@
     }
   };
 
-  document.querySelector('#badge-open').onclick=()=>{
+  const opener=document.querySelector('#badge-open');
+  let warmed=false;
+  function warm(){
+    if(warmed)return;
+    warmed=true;
+    prepareArt();
+    links??=buildLinks();
+    window.PassGlassEngine?.getGlassEngine();
+  }
+  opener.addEventListener('pointerenter',prepareArt);
+  opener.addEventListener('focus',prepareArt);
+  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1600});
+  else setTimeout(warm,700);
+  let glassFrame;
+  opener.onclick=()=>{
     if(dialog.open)return;
     pose=state();velocity=zero();flipped=false;drag=null;
     card.setAttribute('aria-label','Havana，软件工程，点击翻面');
     if(!motion.matches){pose.x=42;pose.y=195;pose.roll=-.19;pose.yaw=-.26;velocity.y=440}
-    dialog.showModal();layout();animate();prepareArt();mountGlass();
+    dialog.showModal();layout();animate();prepareArt();
+    glassFrame=requestAnimationFrame(()=>{
+      glassFrame=requestAnimationFrame(()=>{if(dialog.open)mountGlass()});
+    });
   };
   get('.pass-close').onclick=()=>dialog.close();
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
@@ -497,6 +518,7 @@
     cancelAnimationFrame(frame);frame=0;drag=null;
     clearTimeout(messageTimer);status.textContent='';
     strap.width=strap.height=1;
+    cancelAnimationFrame(glassFrame);
     removeGlass?.();
   });
   window.addEventListener('resize',layout);
