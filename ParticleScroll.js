@@ -73,6 +73,7 @@
   }
 
   let raf=0,previous=0,line=null,inView=false,selecting=false;
+  let lastY=Math.max(0,scrollY),downward=false;
   const selected=()=>!getSelection().isCollapsed;
   function reset(){
     cancelAnimationFrame(raf);
@@ -82,7 +83,7 @@
     layer.hidden=true;
   }
   function request(){
-    if(!inView||motion.matches||document.hidden||selecting||selected()||page.classList.contains('burn-target'))return reset();
+    if(!downward||!inView||motion.matches||document.hidden||selecting||selected()||page.classList.contains('burn-target'))return reset();
     if(!raf)raf=requestAnimationFrame(render);
   }
   function render(now){
@@ -183,7 +184,13 @@
   }
   document.fonts.ready.then(refreshGlyphs);
   document.addEventListener('themechange',refreshGlyphs);
-  addEventListener('scroll',request,{passive:true});
+  addEventListener('scroll',()=>{
+    const y=Math.max(0,scrollY);
+    if(y===lastY)return;
+    downward=y>lastY;
+    lastY=y;
+    request();
+  },{passive:true});
   addEventListener('resize',request);
   document.addEventListener('visibilitychange',request);
   page.addEventListener('burnchange',request);

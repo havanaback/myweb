@@ -1,0 +1,76 @@
+(() => {
+  if (!window.AudioContext) return;
+  const intensity = document.querySelector('#rain-size');
+  let context, master, timer, inView = true;
+
+  // Two independent rain beds, with sparse, short impacts on wet ground.
+  function createRain() {
+    context = new AudioContext();
+    master = context.createGain();
+    master.gain.value = 0;
+    master.connect(context.destination);
+    const rate = context.sampleRate;
+    const buffer = context.createBuffer(2, rate * 11, rate);
+    for (let channel = 0; channel < 2; channel++) {
+      const samples = buffer.getChannelData(channel);
+      let slow = 0, fast = 0;
+      for (let i = 0; i < samples.length; i++) {
+        const noise = Math.random()*2-1;
+        slow += .035*(noise-slow);
+        fast += .32*(noise-fast);
+        samples[i] = slow*.64 + fast*.21 + noise*.024;
+      }
+      for (let j = 0; j < 1800; j++) {
+        const start = Math.floor(Math.random()*samples.length);
+        const decay = rate*(.004+Math.random()*.016);
+        const volume = .08 + .42*Math.random()**4;
+        const frequency = (420+Math.random()*2600)*2*Math.PI/rate;
+        let tap = 0;
+        for (let i=0; i<decay*5; i++) {
+          tap += .45*(Math.random()*2-1-tap);
+          samples[(start+i)%samples.length] += volume*Math.exp(-i/decay)*
+            (tap+.21*Math.sin(frequency*i*(1+.12*i/decay)));
+        }
+      }
+    }
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(master);
+    source.start();
+  }
+
+  const hint = document.querySelector('#home small');
+  const original = hint.textContent;
+  const wet=()=>['auto','rain'].includes(intensity.dataset.mode);
+  function status(){
+    const blocked = wet() && intensity.valueAsNumber && context && context.state !== 'running';
+    hint.textContent = blocked ? '轻触页面开启雨声 · 轻触屏幕让小人散步' : original;
+  }
+  function sync(){
+    clearTimeout(timer);
+    const amount = wet() && inView && !document.hidden ? intensity.valueAsNumber/100 : 0;
+    if (!context && amount) {
+      createRain();
+      context.onstatechange = status;
+    }
+    if (!context) return;
+    if (amount && context.state !== 'running') context.resume().then(status,status);
+    master.gain.setTargetAtTime(.22*Math.sqrt(amount),context.currentTime,.11);
+    if (!amount) timer=setTimeout(()=>context.suspend(),650);
+    status();
+  }
+  function unlock(){
+    if (!context || context.state !== 'running') sync();
+  }
+  for (const event of ['pointerdown','touchend','click','keydown'])
+    window.addEventListener(event,unlock,{capture:true,passive:true});
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pageshow',sync);
+  intensity.addEventListener('input',sync);
+  new IntersectionObserver(([entry])=>{
+    inView=entry.isIntersecting;
+    sync();
+  }).observe(document.querySelector('#home'));
+  sync();
+})();

@@ -244,7 +244,7 @@
       clear(boot);boot=0;setPower(!power);
     });
     function resize(){
-      if(dead)return;
+      if(dead||!root.clientWidth)return;
       root.classList.toggle('rc-small',root.clientWidth<=520);
       const r=stage.getBoundingClientRect(),box=root.getBoundingClientRect(),s=socket.getBoundingClientRect();
       sx=s.left-r.left+s.width/2;sy=s.top-r.top+s.height/2+2;

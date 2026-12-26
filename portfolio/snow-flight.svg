@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#192c59"/><stop offset="1" stop-color="#83dafa"/></linearGradient>
+  <pattern id="snow" width="83" height="96" patternUnits="userSpaceOnUse"><path d="M10 26h4v4h-4zM69 74h3v3h-3zM38 4h2v2h-2z" fill="white"/></pattern>
+ </defs>
+ <path fill="url(#sky)" d="M0 0h400v500H0z"/>
+ <circle cx="203" cy="258" r="108" fill="#ffe7bb"/>
+ <path fill="#649abf" d="M0 231l64-64 105 130 120-80 68-88 43 47v324H0z"/>
+ <path fill="#ddf6ff" d="M0 231l64-64 47 58-42-26-12 16-8-15zM312 187l45-58 43 47v16l-39-34-18 22 1-14zM0 286l109 37 235-70 56 16v231H0z"/>
+ <path fill="#a0d6f4" d="M0 325l164 20L0 427zM400 295l-155 44 155 28z"/>
+ <path fill="url(#snow)" d="M0 0h400v500H0z"/>
+ <g transform="translate(200 270) rotate(14)">
+  <path fill="#fff" d="M-15 40l-9 260h48L15 40z"/>
+  <path fill="#ff603b" d="M-14 40h28L0 145z"/>
+  <path fill="#142f56" d="M0-104l19 77 88 62v19L17 28l-3 26 26 22v8L0 77l-40 7v-8l26-22-3-26-90 26V35l88-62z"/>
+  <path fill="#fafafa" d="M0-104L14-9l76 50L0 19l-90 22 76-50z"/>
+  <path fill="#ef4828" d="M0-57q-24 40 0 71 24-31 0-71"/>
+ </g>
+ <g text-anchor="middle" font-family="system-ui,sans-serif"><text x="200" y="94" font-weight="900" font-size="62" fill="white">光之战线</text><text x="200" y="456" font-size="20" fill="#294668">TapTap · 封面示意</text></g>
+</svg>

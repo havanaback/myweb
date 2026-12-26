@@ -1,103 +1,157 @@
 (() => {
   const works = [
-    ['golf.png','3D 迷你高尔夫'],
-    ['squish.png','捏捏'],
-    ['windward.png','Windward'],
-    ['retro.png','复古电脑'],
-    ['sim.svg','诈骗模拟器'],
-    ['gallery.png','悬挂画廊'],
-    ['diary.jpg','白手起家日记'],
-    ['game-thought.png','思考粒子'],
-    ['lookbook.png','穿搭轮播']
+    ['golf.png','海岛高尔夫派对','https://www.taptap.cn/app/1155864?os=pc'],
+    ['squish.png','捏捏','https://squish-lab-56462.app.workbuddy.host/?sharecode=HMAE6ALKVO'],
+    ['windward.png','风屿图志','https://windward-atlas.app.workbuddy.host/?sharecode=3RUTD3DAK6'],
+    ['gallery.png','悬挂画廊','gallery','点选画框，翻看画作'],
+    ['sim.svg','诈骗模拟器','https://github.com/havanaback/myanmar-scam-simulator'],
+    ['lookbook.png','3D 人物轮播','lookbook','左右拖动，或切换 RING / GRID'],
+    ['diary.jpg','白手起家日记','https://www.taptap.cn/app/1133142?os=pc'],
+    ['retro.png','复古电脑','retro','轻点屏幕换色，拖远电脑拔掉电源'],
+    ['game-thought.png','思考粒子','game-thought','拖动模型旋转，点击播放键重播'],
+    ['snow-flight.svg','光之战线','https://www.taptap.cn/app/896471?os=pc']
   ];
-  const section = document.querySelector('#portfolio');
-  const ring = section.querySelector('.work-ring');
-  const hint = section.querySelector('span');
-  const toggle = section.querySelector('button');
-  const modal = document.querySelector('#work-preview');
-  const image = modal.querySelector('img');
-  const [prev,next,close] = modal.querySelectorAll('button');
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let index = 0, revision = 0, animation;
-  const cards = works.map(([file,title], i) => {
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.style.setProperty('--angle', i * 360 / works.length + 'deg');
-    card.setAttribute('aria-haspopup','dialog');
-    const thumb = new Image();
-    thumb.alt = title;
-    thumb.loading = 'lazy';
-    thumb.src = 'portfolio/' + file;
+  const section=document.querySelector('#portfolio'),ring=section.querySelector('.work-ring');
+  const center=section.querySelector('.work-center'),opening=section.querySelector('.work-opening');
+  const modal=document.querySelector('#work-preview'),stage=modal.querySelector('.preview-stage');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const cards=works.map(([file,title,target,tip])=>{
+    const card=document.createElement(tip?'button':'a');
+    const thumb=new Image();
+    thumb.alt=title;
+    thumb.loading='lazy';
+    thumb.src='portfolio/'+file;
     card.append(thumb);
+    card.dataset.label=title+(tip?' · 体验':' ↗');
+    if(tip){
+      card.type='button';
+      card.setAttribute('aria-label',title);
+      card.setAttribute('aria-haspopup','dialog');
+      card.onclick=()=>preview(target,card);
+    }else{
+      card.href=target;
+      card.target='_blank';
+      card.rel='noopener noreferrer';
+      card.setAttribute('aria-label',title+'（新窗口打开）');
+    }
     ring.append(card);
-    card.onclick = () => show(i);
-    card.onmouseenter = card.onfocus = () => hint.textContent = title;
-    card.onmouseleave = card.onblur = () => hint.textContent = '点击封面放大预览';
     return card;
   });
-  new IntersectionObserver(([entry]) => {
-    section.classList.toggle('visible',entry.isIntersecting);
-  }).observe(section);
-  toggle.onclick = () => {
-    const stopped = section.classList.toggle('paused');
-    toggle.textContent = stopped ? '▷' : 'Ⅱ';
-    toggle.setAttribute('aria-label',stopped ? '继续旋转' : '暂停旋转');
-  };
-
-  // Start with the same crop and rotation as the thumbnail, then reveal the full image.
-  function zoom(back) {
-    const card = cards[index], from = card.getBoundingClientRect(), to = image.getBoundingClientRect();
-    if (reduced.matches || !to.width || !to.height) return;
-    const rotation = new DOMMatrix(getComputedStyle(ring).transform);
-    const angle = Math.atan2(rotation.b,rotation.a) + index * 2 * Math.PI / cards.length;
-    const scale = Math.max(card.offsetWidth/to.width,card.offsetHeight/to.height);
-    const dx = from.x + from.width/2 - to.x - to.width/2;
-    const dy = from.y + from.height/2 - to.y - to.height/2;
-    const cropX = Math.max(0,(to.width-card.offsetWidth/scale)/2);
-    const cropY = Math.max(0,(to.height-card.offsetHeight/scale)/2);
-    const frames = [{
-      transform:'translate('+dx+'px,'+dy+'px) rotate('+Math.atan2(Math.sin(angle),Math.cos(angle))+'rad) scale('+scale+')',
-      clipPath:'inset('+cropY+'px '+cropX+'px)'
-    },{transform:'translate(0px,0px) rotate(0rad) scale(1)',clipPath:'inset(0px 0px)'}];
-    return image.animate(back ? frames.reverse() : frames,{
-      duration:back ? 320 : 540, easing:'cubic-bezier(.22,.78,.19,1)'
+  // Stage coordinates in percent. Each step represents 5% of the pinned scroll.
+  const paths=[
+    [4,-8,[140,57],[110,56],[74,55],[39,53],[14,51],[10,51]],
+    [3,9,[-41,44],[-8,48],[33,52],[65,54],[85,53],[90,52]],
+    [6,7,[11,98],[18,98],[30,98],[61,91],[91,82],[77,52],[61,30],[38,25],[26,22],[21,23]],
+    [7,-6,[8,94],[12,96],[21,101],[46,100],[70,92],[86,65],[88,44],[84,27],[80,23]],
+    [9,8,[7,11],[6,22],[3,49],[11,73],[26,88],[45,94],[48,89],[39,84],[35,81]],
+    [9,6,[17,-1],[24,-3],[42,-10],[68,-3],[88,12],[99,34],[91,56],[86,67],[83,70]],
+    [8,8,[-10,71],[-2,77],[17,92],[48,95],[72,86],[88,64],[83,47],[76,37],[68,35]],
+    [11,-7,[109,38],[98,20],[68,11],[35,15],[12,34],[12,57],[18,70]],
+    [10,-5,[-6,72],[26,98],[54,95],[80,84],[85,62],[84,48],[71,58],[66,71],[65,79]],
+    [6,-6,[97,100],[88,85],[69,67],[54,40],[44,24],[46,16],[50,15]],
+    [6,-7,[95,83],[103,73],[108,58],[103,35],[83,22],[60,19],[37,28],[30,34],[28,38]],
+    [9,6,[-6,72],[3,80],[26,98],[54,95],[80,84],[85,62],[84,48],[72,45]],
+    [9,-6,[99,18],[100,21],[105,35],[101,55],[91,76],[71,88],[59,88],[50,90]]
+  ];
+  const chips=['✦　游戏设计','✳　交互开发','✎　故事创作'].map(text=>{
+    const tag=document.createElement('span');
+    tag.className='work-tag';tag.textContent=text;ring.append(tag);return tag;
+  });
+  const layers=cards.concat(chips);
+  const desktop=[[10,49],[90,49],[18,19],[82,19],[39,81],[82,81],[61,19],[18,81],[61,81],[39,19]];
+  const mobile=[[16,35],[84,35],[17,14],[83,14],[50,86],[83,85],[50,14],[17,85],[84,65],[16,65]];
+  const clamp=v=>Math.max(0,Math.min(1,v));
+  const ease=v=>v*v*(3-2*v);
+  function sample(points,t){
+    const i=Math.floor(t),f=t-i;
+    const at=k=>points[Math.max(0,Math.min(points.length-1,k))];
+    return [0,1].map(axis=>{
+      const a=at(i-1)[axis],b=at(i)[axis],c=at(i+1)[axis],d=at(i+2)[axis];
+      return b+.5*f*(c-a+f*(2*a-5*b+4*c-d+f*(3*(b-c)+d-a)));
     });
   }
-  async function show(i, direction=0) {
-    if (modal.classList.contains('closing')) return;
-    const token = ++revision;
-    index = (i+works.length)%works.length;
-    section.classList.add('viewing');
-    animation?.cancel();
-    image.style.visibility = 'hidden';
-    image.src = cards[index].firstChild.src;
-    const title = works[index][1];
-    modal.querySelector('span').textContent = title;
-    if (!modal.open) modal.showModal();
-    try { await image.decode(); }
-    catch { if (token===revision) modal.querySelector('span').textContent = '图片加载失败'; return; }
-    if (token!==revision) return;
-    image.style.visibility = '';
-    if (!reduced.matches) animation = direction ?
-      image.animate([{opacity:0,transform:'translateX('+direction*40+'px)'},{opacity:1,transform:'none'}],{duration:260}) : zoom(false);
+  const mark=center.querySelector('img');
+  function render(){
+    const bounds=section.getBoundingClientRect(),stage=section.firstElementChild;
+    if(bounds.bottom<0||bounds.top>innerHeight)return;
+    const t=reduced.matches?18:20*clamp(-bounds.top/Math.max(1,bounds.height-stage.offsetHeight));
+    const compact=stage.clientWidth<720;
+    opening.style.opacity=1-ease(clamp((t-3.4)/1.5));
+    opening.style.setProperty('--sweep',clamp(t/3.25)*200+'%');
+    const drop=ease(clamp((t-3)/4.6)),grow=ease(clamp((t-3.5)/6));
+    center.style.top=(30+20*drop)+'%';
+    mark.style.transform='rotate('+(-105*(1-grow))+'deg) scale('+(.068+.932*grow)+')';
+    mark.style.borderRadius=(50-26*grow)+'%';
+    mark.style.filter='brightness('+grow+')';
+    const reveal=ease(clamp((t-8)/3));
+    mark.style.opacity=1-reveal;
+    center.style.setProperty('--caption',reveal);
+    center.style.setProperty('--draw',1400*(1-ease(clamp((t-9)/4))));
+    layers.forEach((el,i)=>{
+      const [start,angle,...points]=paths[i];
+      const u=Math.max(0,Math.min(points.length-1,t-start));
+      let [x,y]=sample(points,u);
+      const settle=ease(clamp((u/(points.length-1)-.62)/.38));
+      const target=(compact?mobile:desktop)[i];
+      if(target){
+        x+=(target[0]-x)*settle;
+        y+=(target[1]-y)*settle;
+      }
+      const visible=clamp((t-start)*1.4);
+      el.style.left=x+'%';el.style.top=y+'%';
+      el.style.transform='translate(-50%,-50%) rotate('+(angle+26*(1-settle)*Math.cos(u*.65+i))+'deg)';
+      el.style.opacity=visible;
+      if(i<cards.length)el.inert=visible<.65;
+    });
   }
-  async function dismiss() {
-    if (modal.classList.contains('closing')) return;
-    ++revision;
-    modal.classList.add('closing');
-    animation?.cancel();
-    if (!image.style.visibility) await zoom(true)?.finished;
-    modal.close();
-    modal.classList.remove('closing');
-    section.classList.remove('viewing');
+  let frame;
+  function queue(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()})}
+  addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
+  reduced.addEventListener('change',queue);
+  new IntersectionObserver(queue).observe(section);
+  render();
+
+  // Reuse the live carousel and restore its original location after closing.
+  const lookbook=document.getElementById('lookbook');
+  const home=document.createComment('lookbook');
+  lookbook.before(home);
+  let active;
+  function preview(id,trigger){
+    if(active)return;
+    const [,title,,tip]=works.find(item=>item[2]===id);
+    active=document.getElementById(id);
+    if(active===lookbook)stage.append(active);
+    active.hidden=false;
+    modal.querySelector('#work-name').textContent=title;
+    modal.querySelector('#work-tip').textContent=tip;
+    modal.showModal();
+    stage.scrollTop=0;
+    if(!reduced.matches){
+      const from=trigger.getBoundingClientRect(),to=modal.getBoundingClientRect();
+      const x=from.left+from.width/2-to.left-to.width/2;
+      const y=from.top+from.height/2-to.top-to.height/2;
+      modal.animate([{opacity:0,transform:'translate('+x+'px,'+y+'px) scale(.3)'},{opacity:1,transform:'none'}],
+        {duration:390,easing:'cubic-bezier(.18,.8,.21,1)'});
+    }
   }
-  prev.onclick = () => show(index-1,-1);
-  next.onclick = () => show(index+1,1);
-  close.onclick = dismiss;
-  modal.oncancel = e => { e.preventDefault(); dismiss(); };
-  modal.onclick = e => { if (e.target===modal) dismiss(); };
-  modal.onkeydown = e => {
-    if (e.key==='ArrowLeft') prev.click();
-    if (e.key==='ArrowRight') next.click();
+  modal.querySelector('.preview-bar button').onclick=()=>modal.close();
+  modal.onclick=e=>{
+    const r=modal.getBoundingClientRect();
+    if(e.target===modal&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))modal.close();
   };
+  modal.onclose=()=>{
+    if(active===lookbook)home.after(active);
+    else active.hidden=true;
+    active=null;
+  };
+  document.querySelectorAll('#quick-menu a').forEach(link=>{
+    const id=link.hash.slice(1);
+    if(!stage.contains(document.getElementById(id)))return;
+    link.addEventListener('click',e=>{
+      e.preventDefault();
+      document.querySelector('#quick-menu').hidePopover();
+      preview(id,document.querySelector('#weather'));
+    });
+  });
 })();
+

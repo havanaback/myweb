@@ -445,6 +445,6 @@
       }
     };
   }
-  const gallery=mount(document.querySelector('#gallery'));
-  addEventListener('pagehide',e=>{if(!e.persisted)gallery.destroy()});
+  const galleries=[mount(document.getElementById('gallery'))];
+  addEventListener('pagehide',e=>{if(!e.persisted)galleries.forEach(g=>g.destroy())});
 })();

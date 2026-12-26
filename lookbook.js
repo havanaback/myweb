@@ -1,5 +1,5 @@
 (() => {
-  const root=document.querySelector('#lookbook');
+  for(const root of document.querySelectorAll('#lookbook,#demo-lookbook')){
   const stage=root.querySelector('.looks');
   const caption=root.querySelector('.look-caption');
   const modes=[...root.querySelectorAll('[data-mode]')];
@@ -176,4 +176,5 @@
   document.addEventListener('visibilitychange',pause);
   reduced.addEventListener('change',pause);
   updateSize();
+  }
 })();

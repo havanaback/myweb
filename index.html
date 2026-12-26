@@ -14,11 +14,16 @@
 <link rel="stylesheet" href="badge.css">
 <script src="badge-glass/engine.js" defer></script>
 <script src="badge.js" defer></script>
+<script src="sky.js" defer></script>
+<script src="weather-fx.js" defer></script>
+<script src="lake.js" defer></script>
 <script src="script.js" defer></script>
+<script src="rain-audio.js" defer></script>
 <script src="retro/RetroComputerCordEngine.js" defer></script>
 <script src="retro/start.js" defer></script>
 <link rel="stylesheet" href="retro/thought.css">
 <script src="retro/thought.js" defer></script>
+<link rel="stylesheet" href="portfolio/studio.css">
 <script src="SelectionFlowerEngine.js" defer></script>
 <script src="ParticleScroll.js" defer></script>
 <script src="InlineTextMorph.js" defer></script>
@@ -27,7 +32,10 @@
 <script src="portfolio/orbit.js" defer></script>
 <script src="gallery.js" defer></script>
 <script src="lookbook.js" defer></script>
+<script src="portfolio/studio.js" defer></script>
 <script src="burn.js" defer></script>
+<link rel="stylesheet" href="extras.css">
+<script defer src="extras.js"></script>
 </head>
 <body>
 <button id="entrance" type="button" aria-label="跳过推门开场" hidden></button>
@@ -40,9 +48,12 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 </script>
 <main>
 <section id="home" aria-label="个人介绍">
+<div class="home-tools">
+  <a class="repo-star" href="https://github.com/havanaback?tab=repositories" target="_blank" rel="noopener noreferrer" aria-label="查看我的全部 GitHub 仓库（新窗口打开）" title="查看全部 GitHub 仓库"><svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 1a11 11 0 0 0-3.5 21.4c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.3-3.9-1.3-.5-1.3-1.2-1.6-1.2-1.6-1.1-.8.1-.8.1-.8 1.1.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.3 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.2-1.3-5.2-5.6 0-1.2.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a12 12 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.7 1.6.3 2.8.2 3.1.8.8 1.2 1.9 1.2 3.1 0 4.3-2.7 5.3-5.3 5.6.4.4.8 1.1.8 2.1v3.1c0 .3.2.7.8.6A11 11 0 0 0 12 1Z"/></svg>星标<span></span></a>
+</div>
 <canvas aria-hidden="true"></canvas>
 <div class="intro">
-<h1>我写代码，也写故事<span>。</span></h1>
+<h1 class="headline">我写代码 <em>也写故事</em></h1>
 <p>我在广东白云学院读软件工程。<br>课余我写小说，也独立开发游戏。<br class="narrow tablet">在游戏里，你可以去海岛打高尔夫，<br class="narrow">也可以在小镇上接单画海报。<br>离开电脑，我喜欢带着相机扫街，<br class="narrow">或是给自己冲一杯咖啡。</p>
 <nav>
 <button type="button" id="badge-open" class="tactile-push" aria-haspopup="dialog" aria-controls="badge-dialog"><span class="tactile-face"><span class="tactile-label">工牌</span></span></button>
@@ -53,26 +64,177 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 <button id="umbrella" aria-pressed="true"><i></i><span>雨伞已打开，点击收起</span></button>
 
 </div>
-<small>移动鼠标或轻触地面，让小人散步</small>
+<small>移动鼠标或轻触屏幕，让小人散步</small>
 </section>
 
+<section id="desktop" aria-label="交互作品桌面演示">
+  <div class="studio">
+    <div class="mac-window" inert>
+      <div class="mac-bar">
+        <button class="mac-back" aria-label="返回作品库"><i></i><i></i><i></i></button>
+        <div class="cx-navigation" aria-hidden="true">
+          <svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M8 3v14"/></svg>
+          <svg viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg>
+          <svg viewBox="0 0 20 20"><path d="M8 5l5 5-5 5"/></svg>
+        </div>
+        <span class="mac-title"></span>
+      </div>
+      <div class="mac-space">
+        <div class="mac-files">
+          <div class="docs-top">
+            <div>首页　 经历　 <b>作品集 ⌄</b>　 交互实验室</div>
+            <span data-icons="mail search sun"></span>
+          </div>
+          <div class="docs-grid">
+            <div class="docs-side">
+              <small>入门指南</small>
+              <span data-icons="book">简介</span><span data-icons="code">开发记录</span><span data-icons="spark">AI 创作</span>
+              <small>作品集</small>
+              <span data-icons="grid">浏览全部 <i>4</i></span>
+              <span data-icons="layers"><b>交互实验室</b></span>
+              <div class="docs-links"></div>
+            </div>
+            <div class="docs-main">
+              <div class="docs-return">‹　返回作品集</div>
+              <div class="docs-line">
+                <strong></strong>
+                <button class="docs-copy" data-icons="spark">复制给 AI</button>
+                <span data-icons="left"></span><span data-icons="right"></span>
+                <div class="docs-pop" hidden>
+                  <div data-icons="spark">复制提示词</div>
+                  <div data-icons="code">复制完整代码包</div>
+                  <div data-icons="save">下载 ZIP</div>
+                  <div data-icons="book">复制页面 Markdown</div>
+                  <div data-icons="chat">在 Codex 中打开</div>
+                  <div data-icons="sun">在 Claude 中打开</div>
+                </div>
+              </div>
+              <div class="docs-description"></div>
+              <div class="docs-frame">
+                <div class="docs-art"></div>
+                <div class="docs-foot"><span data-icons="reset">重置</span><span data-icons="expand">完整预览</span></div>
+              </div>
+            </div>
+            <div class="docs-index"><small>本页目录</small><b>演示</b><span>交互说明</span><span>实现思路</span><span>提示词</span></div>
+          </div>
+        </div>
+        <div class="mac-agent" hidden>
+          <aside>
+            <div class="cx-heading"><strong></strong><svg class="cx-chevron" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor"/></svg><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M6 12h12M9 18h6"/></svg>　<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M15 15l6 6"/></svg></span></div>
+            <div class="cx-menu">
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H6a3.5 3.5 0 0 0-3.5 3.5v11A3.5 3.5 0 0 0 6 21h11a3.5 3.5 0 0 0 3.5-3.5V14M9 11.7 17.3 3.4a2.45 2.45 0 1 1 3.5 3.5L12.5 15l-4.6 1.1Z"/></svg>新聊天</span>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5Q8 0 13 3Q18 2 19 7Q24 10 21 14Q22 19 16 20Q12 24 8 20Q3 20 3 15Q0 11 4 8Q4 6 6 5ZM8 11q1-2.4 3-1.3m2.5.2q1.7-1 2.6 1.2"/></svg>dot<span class="cx-badge">1</span></span>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 6V5a3 3 0 0 1 3-3l8 .7a3 3 0 0 1 3 3l-.8 10a3 3 0 0 1-2 2M3 9a3 3 0 0 1 3-3h7l5 5v7a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3ZM12 6v3a3 3 0 0 0 3 3h3"/></svg>资料空间</span>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 20a9.5 9.5 0 1 1 4.3-10.8c1.3 5.7-3.4 8.8-5.7 5.5M9 10c.2-4 5.9-4 6 0 4 .1 4 5.7 0 6-1 3.3-5 3.1-6-.1-4-.2-4-5.6 0-5.9Z"/></svg>插件</span>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7v10M2 5a2.3 2.3 0 1 0 4.6 0A2.3 2.3 0 1 0 2 5ZM2 19a2.3 2.3 0 1 0 4.6 0A2.3 2.3 0 1 0 2 19ZM17 19a2.3 2.3 0 1 0 4.6 0A2.3 2.3 0 1 0 17 19ZM19 12V9q0-4-4-4h-4m3-3-3 3 3 3M4 16h5"/></svg>代码审查</span>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a3.4 3.4 0 1 0 6.8 0 3.4 3.4 0 1 0-6.8 0ZM3 18a3.4 3.4 0 1 0 6.8 0 3.4 3.4 0 1 0-6.8 0ZM14 6a3.4 3.4 0 1 0 6.8 0 3.4 3.4 0 1 0-6.8 0ZM14 18a3.4 3.4 0 1 0 6.8 0 3.4 3.4 0 1 0-6.8 0Z"/></svg>更多</span>
+            </div>
+              <div class="cx-list">
+                <small>项目</small>
+                <div class="cx-folder"><svg viewBox="0 0 24 24"><path id="cx-open-folder" d="M3 19 1.8 6.5A2 2 0 0 1 4 4h5l3 3h7q2 0 2 2v2M3 19l2-7q.4-1 2-1h14q2 0 1 2l-2 5q-.4 1.5-2 1.5H4Z"/></svg>introduce</div>
+                <div class="cx-task cx-busy">美化个人介绍网页</div>
+                <div class="cx-folder"><svg viewBox="0 0 24 24"><use href="#cx-open-folder"/></svg>portfolio</div>
+                <div class="cx-task">调整作品集出场动画</div>
+                <small>最近</small>
+                <div class="mac-history cx-busy"></div>
+                <div>美化个人介绍网页</div>
+                <div>优化首页晴天背景</div>
+                <div>调整工牌交互</div>
+                <div>优化手机端间距</div>
+              </div>
+              <div class="cx-user">
+                <span class="cx-avatar">H</span>个人账户
+                <svg class="cx-quota" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                  <circle cx="18" cy="18" r="15.8" stroke="currentColor" opacity=".25" stroke-width="2.4"/>
+                  <path d="M5.8 8A15.8 15.8 0 0 1 15 2.5M2.6 14.5A15.8 15.8 0 0 0 23 33" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+                  <rect x="12.5" y="12.5" width="11" height="11" rx="2.8" fill="currentColor" opacity=".35" transform="rotate(45 18 18)"/>
+                </svg>
+                <svg class="cx-flower" viewBox="0 0 36 36" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M10 4Q15-2 23 3Q33 3 33 13Q39 21 30 27Q26 36 17 34Q7 35 5 26Q-2 21 3 13Q3 6 10 4ZM13 12Q11 13 13 18L15 24Q17 27 20 22L21 20Q28 19 24 15Q17 10 13 12Z"/>
+                </svg>
+              </div>
+</aside>
+          <div class="mac-chat">
+            <div class="mac-empty"><div class="mac-logo"></div><h3>要做点什么？</h3></div>
+            <div class="mac-thread" hidden><div class="mac-question"></div><div class="mac-response"></div><button class="mac-result" hidden>打开互动预览　↗</button></div>
+            <div class="cx-compose"><div class="cx-project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6q0-2 2-2h6l3 3h7q2 0 2 2v9q0 2-2 2H4q-2 0-2-2Z"/></svg>introduce ﹀</div><div class="mac-input"><div class="mac-file"></div><div class="mac-text"></div><div><span>＋　 自动批准</span><span class="cx-model">ϟ　<span class="mac-tool"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4"/></svg></span><button class="mac-send" aria-label="模拟发送">↑</button></div></div></div>
+          </div>
+        </div>
+    <div class="studio-screen">
+  <section id="demo-faces" aria-label="捏捏"></section>
+<section id="demo-lookbook" aria-label="穿搭展示" data-view="ring">
+  <div class="look-views" role="group" aria-label="切换展示方式">
+    <button type="button" data-mode="ring" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="8" ry="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="15" r="2.5" fill="currentColor"/></svg>RING</button>
+    <button type="button" data-mode="grid" aria-pressed="false"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M2 2h7v7H2zM11 2h7v7h-7zM2 11h7v7H2zM11 11h7v7h-7z"/></svg>GRID</button>
+  </div>
+  <div class="looks"></div>
+  <div class="look-caption" aria-live="polite" aria-atomic="true"></div>
+</section>
+<section id="demo-retro" aria-label="Hey, I'm Havana"></section>
+<section id="demo-game-thought" lang="en" aria-label="Game design notes"></section>
+    </div>
+      </div>
+    </div>
+    <div class="mac-dock" aria-hidden="true">
+      <button aria-label="飞书" title="飞书"><img src="portfolio/feishu.png" alt=""></button>
+      <button aria-label="作品库" title="作品库"><img src="icon.png" alt=""></button>
+      <button aria-label="Codex" title="Codex"><svg viewBox="0 0 64 64"><defs><linearGradient id="cx" x2=".3" y2="1"><stop stop-color="#e5dfff"/><stop offset=".5" stop-color="#797dfd"/><stop offset="1" stop-color="#2537de"/></linearGradient></defs><rect width="64" height="64" fill="#222328"/><path fill="url(#cx)" d="M18 55Q8 53 8 42Q-1 30 11 20Q14 2 32 9Q47 5 51 20Q65 26 56 42Q56 55 42 55Q30 63 18 55"/><path d="m19 26 5 7-5 7m12-1h13" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button aria-label="Claude" title="Claude"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#d87754"/><g stroke="#fff4e8" stroke-linecap="round" stroke-width="4"><path d="M10 30l44 5M15 17l35 31M24 10l16 45M37 11 26 54M50 17 14 46M54 24 11 39M46 11 19 53M11 23l42 20"/></g></svg></button>
+    </div>
+    <svg class="studio-pointer" viewBox="0 0 24 30" aria-hidden="true" stroke-linejoin="round">
+      <g class="pointer-press">
+        <path class="pointer-arrow" d="M4 4v20l5.3-5.1 3.8 8.9 4.4-1.9-3.9-8.7h7.7Z" fill="#101012" stroke="#fff" stroke-width="1.65"/>
+        <g class="pointer-type" stroke="#fff" stroke-width="3.6" fill="none" stroke-linecap="round">
+          <path id="studio-ibeam" d="M8 5q4 0 4 3v14q0 3-4 3m8-20q-4 0-4 3m0 14q0 3 4 3M9.5 15h5" stroke="inherit" stroke-width="inherit"/>
+          <use href="#studio-ibeam" stroke="#111" stroke-width="1.6"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+</section>
 <div class="page">
 <section id="experience">
-<h2>实习经历</h2>
-<article><time>2026.08 — 2026.12</time><div>
-<h3>广东仙津保健饮料食品有限公司</h3>
-<b>后端开发实习 · 偏系统运维</b>
-<p>在知识库项目里，我关心的是怎么从文档里找到答案。到了实习岗位，我遇到了另一个和文档有关的问题：员工读完公司制度后，怎样留下签署记录？</p>
-<h4>把制度签署从纸上搬到线上</h4>
-<p>公司原先用纸质记录保存员工的签署信息。我搭建了面向全公司的制度学习系统，让员工在线签署，系统保留签署记录。这套平台覆盖约 500 至 600 名员工。</p>
-<h4>在泛微 OA 中搭建人事审批流程</h4>
-<p>我参与了公司 OA 系统的规划，完成了部分功能的二次开发。具体到人事审批，我在泛微 OA 中搭建并调整了员工转正、岗位异动、调薪和考评等流程。</p>
-<h4>让考勤数据定时同步</h4>
-<p>我在飞书集成平台上配置了自动化工作流，让考勤数据按设定的时间同步到多维表格。</p>
-<h4>编写使用说明，规范开发归档</h4>
-<p>我编写了系统说明书和操作指引，分别介绍系统功能和使用步骤。我也参与了开发资料的归档工作，落实了开发归档规范。</p>
-</div></article></section>
-<section id="projects"><h2>项目实践</h2>
+<h2 class="chapter"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M15 14V9q0-3 3-3h10q3 0 3 3v5M5 15q19-2 36 0v23q-18 2-36 0Z"/><path class="ink" d="M5 16v8q18 5 36-1v-8Z"/><path d="M20 24h6v6h-6zM36 7l3-4m1 7 5-2"/></svg>实习经历</h2>
+<article class="internship">
+  <header>
+    <div>
+      <h3>广东仙津保健饮料食品有限公司</h3>
+      <b>后端开发实习 · 业务系统开发与运维</b>
+    </div>
+    <time>2026.08 — 2027.01</time>
+  </header>
+  <div class="intern-row">
+    <h4>制度签署系统<span>后端开发与维护</span></h4>
+    <div class="workflow-cases">
+      <p>我负责公司制度签署系统的后端开发与维护，将纸质签署流程迁移到线上，覆盖约 500 至 600 名员工。</p>
+      <p><strong>签署请求处理</strong>员工读完制度后提交签署，后端将本次提交与签署人、对应制度关联起来，形成一条签署记录。</p>
+      <p><strong>签署数据持久化</strong>我把签署结果保存到系统中，保留员工与制度之间的签署关系。后续核对时，可以根据记录确认某位员工签署了哪项制度。</p>
+    </div>
+  </div>
+  <div class="intern-row">
+    <h4>飞书工作流<span>搭建与维护</span></h4>
+    <div class="workflow-cases">
+      <p>我在飞书集成平台（AnyCross）参与了三条工作流的搭建与维护。</p>
+      <p><strong>人事档案同步</strong>我参与搭建了档案同步流程，从人事系统读取员工档案，更新飞书多维表格中的对应记录。</p>
+      <p><strong>库存截图归档</strong>我接手并补全了截图归档流程，将仓储系统中的货位占用图和库存构成图作为附件写入多维表格，方便按记录查看当时的库存情况。</p>
+      <p><strong>考勤同步维护</strong>这条工作流通过 SQL 定时汇总考勤记录并写入多维表格。我在后期主要排查和修复流程偶发报错、部分人员信息漏同步的问题。</p>
+    </div>
+  </div>
+  <div class="intern-row">
+    <h4>合同模板配置</h4>
+    <p>我在 e 签宝中配置了电子合同模板，供发起合同签署时选用。</p>
+  </div>
+  <div class="intern-row">
+    <h4>人事审批流程</h4>
+    <p>我参与了公司 OA 系统的规划和部分功能的二次开发，在泛微 OA 中搭建并调整了员工转正、岗位异动、调薪和考评等审批流程。</p>
+  </div>
+  <div class="intern-row">
+    <h4>系统文档与归档</h4>
+    <p>我编写了系统说明书和操作指引，分别介绍系统功能和具体操作步骤，也参与了开发资料的整理与归档，落实团队的归档规范。</p>
+  </div>
+</article>
+</section>
+<section id="projects"><h2 class="chapter"><svg aria-hidden="true" viewBox="0 0 48 48"><path class="ink" d="M12 25Q23 5 42 5q1 18-20 30Z"/><circle cx="30" cy="17" r="4"/><path d="M15 20 8 21l-5 8 10-2m14 5-1 7-8 5 2-11M12 32l-7 8m11-5-3 6M6 9h8m-4-4v8"/></svg>项目实践</h2>
 <article><time>2026.03 — 2026.05</time><div><h3>智能内容生态平台</h3><b>全栈开发 · Spring Cloud / Spring AI / React</b>
 <p>我给博客加上了 AI 写作、摘要和问答功能。接入 DeepSeek 后，我用 SSE 让读者能边生成边阅读，并为模型调用增加异步处理、重试和降级机制。</p>
 <p>我用 Redis 缓存热门文章和用户会话，配合 Lua 做接口限流。经过异步处理和缓存优化，接口平均响应时间控制在 200 毫秒以内。</p>
@@ -90,7 +252,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 <p>这些编号和原文会一起发给模型。用户在页面上也能看到对应片段，可以对照原文判断回答是否准确。</p>
 </details></div></article></section>
 <section id="skills">
-  <h2>技术与工具</h2>
+  <h2 class="chapter"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M4 9Q18 7 42 9l1 29-39 1Z"/><path class="ink" d="M4 9Q18 7 42 9v8H4Z"/><path d="M9 13h1m4 0h1m1 10-5 4 5 4m14-8 5 4-5 4m-5-10-4 12"/></svg>技术与工具</h2>
   <dl>
     <dt>Java 后端</dt>
     <dd>我用 Spring Boot 和 MyBatis 开发后端，关注事务何时生效、服务之间如何调用，以及请求过多时如何限流和降级。</dd>
@@ -103,7 +265,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
   </dl>
 </section>
 <section id="education">
-  <h2>在校学习</h2>
+  <h2 class="chapter"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M23 14Q13 8 4 11v25q9-3 19 3 10-6 20-3V11q-10-3-20 3Zm0 0v25M9 19l8 1m-8 6 8 1"/><path class="ink" d="M29 11v15l4-4 4 3V10Z"/><path d="M18 7l-2-4m9 4 2-5"/></svg>在校学习</h2>
   <article>
     <time>2023.09 — 2027.09</time>
     <div>
@@ -118,7 +280,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
     </div>
   </article>
 </section>
-<section id="life"><h2>代码之外</h2>
+<section id="life"><h2 class="chapter"><svg aria-hidden="true" viewBox="0 0 48 48"><path d="M4 15h9l3-6h14l4 6h9v23H4Z"/><circle class="ink" cx="24" cy="26" r="9"/><path d="M20 25q1-4 5-4m10-1h3M8 9 5 6m5 0V2"/></svg>代码之外</h2>
   <article><b>独立游戏 · TapTap</b><div>
     <p>从想到一个玩法，到把它写成代码，再到发布游戏，我自己走过了这个过程。下面这三款小游戏里，你可以开战机、打高尔夫，也可以在小镇上接单过日子。</p>
     <h3><a href="https://www.taptap.cn/app/896471?os=pc">光之战线 ↗</a></h3>
@@ -149,15 +311,23 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 <div role="region" aria-labelledby="works-title">
 <section id="portfolio">
   <div class="work-stage">
+    <div class="work-opening"><span>写下一个故事</span><span>也做成一个能玩的世界</span></div>
     <div class="work-ring"></div>
-    <div class="work-center">
-      <h2 id="works-title">作品集大全</h2>
-      <span aria-live="polite">点击封面放大预览</span>
-      <button type="button" aria-label="暂停旋转">Ⅱ</button>
+    <div class="work-center"><img src="icon.png" alt="">
+      <header class="play-intro">
+    <div class="play-word" aria-hidden="true" lang="en">Play<span>ground</span>
+      <svg viewBox="0 0 600 160" fill="none">
+        <path d="M48 138 C115 98 394 11 552 28 C687 43 200 164 60 149 Q-6 140 93 104" stroke="currentColor" stroke-width="1.6"/>
+        <path d="M496 6 Q497 32 522 32 Q497 34 496 59 Q493 34 470 32 Q494 31 496 6" fill="currentColor"/>
+      </svg>
+    </div>
+        <h2 id="works-title">交互实验室</h2>
+        <p>点击封面，体验交互或打开作品 ↗</p>
+      </header>
     </div>
   </div>
 </section>
-<section id="gallery" aria-label="悬挂画廊"></section>
+<section id="playground" aria-label="人物轮播与捏脸">
 <section id="lookbook" aria-label="穿搭展示" data-view="ring">
   <div class="look-views" role="group" aria-label="切换展示方式">
     <button type="button" data-mode="ring" aria-pressed="true"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="10" rx="8" ry="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="15" r="2.5" fill="currentColor"/></svg>RING</button>
@@ -166,19 +336,31 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
   <div class="looks"></div>
   <div class="look-caption" aria-live="polite" aria-atomic="true"></div>
 </section>
-<div class="desk-pair">
-<section id="retro" aria-label="Hey, I'm Havana"></section>
-<section id="game-thought" lang="en" aria-label="Game design notes"></section>
-<div class="desk-links"></div>
+<section id="faces"><h2 class="chapter"><svg aria-hidden="true" viewBox="0 0 48 48"><path class="ink" d="M7 20Q3 9 13 12 22 5 33 12q11-4 7 9 7 21-17 21Q2 41 7 20Z"/><path d="M15 22v3m14-3 5 2-5 2m-11 5q5 6 11-1M5 27H1m40 0h5M24 10q-4-6 2-7"/></svg>捏一张脸</h2>
+<div class="face-grid"><div><div id="portrait" class="portrait"></div><div class="face-actions"><button>随机</button><button>重置</button><button>保存到本机</button></div><output></output></div>
+<div><div class="face-tabs"></div><div class="face-options"></div></div></div></section>
+</section>
 </div>
-</div>
+<section id="messages"><h2 class="chapter"><svg aria-hidden="true" viewBox="0 0 48 48"><path class="ink" d="M5 18Q3 6 21 6q20-1 21 14 1 15-19 15l-12 7 2-9Q4 30 5 18Z"/><path d="M13 21h1m8 0h1m8 0h1" stroke-width="4"/><path d="M38 7l3-4m1 8 4-1"/></svg>留言板</h2><div class="notes"></div>
+<button id="write-note">留言与反馈 ↗</button>　<a href="https://github.com/havanaback/myweb/issues" target="_blank" rel="noopener">查看 GitHub 留言</a></section>
+<div class="desk-pair"><div class="desk-links"></div></div>
 </main>
+<dialog id="feedback" aria-labelledby="feedback-title"><form action="https://github.com/havanaback/myweb/issues/new" target="_blank" rel="noopener" method="get">
+<button type="button" aria-label="关闭">×</button><h3 id="feedback-title">留言与反馈</h3><a href="#messages">查看留言板 ↓</a>
+<label>主题<input required maxlength="45" placeholder="一句话概括"></label>
+<input type="hidden" name="title">
+<label>内容<textarea required name="body" maxlength="360" rows="5" placeholder="写下你的想法…"></textarea></label>
+<p>下一步在 GitHub 登录并确认发布。留言及账号名将公开，请勿填写私人信息。</p>
+<button>前往 GitHub 确认 ↗</button></form></dialog>
 <dialog id="work-preview" aria-labelledby="work-name">
-  <img alt="">
-  <div><button type="button" aria-label="上一件作品">←</button>
-  <span id="work-name" aria-live="polite"></span>
-  <button type="button" aria-label="下一件作品">→</button></div>
-  <button type="button" aria-label="关闭预览" autofocus>×</button>
+  <div class="preview-bar"><strong id="work-name"></strong><span id="work-tip"></span>
+    <button type="button" aria-label="关闭预览" autofocus>×</button>
+  </div>
+  <div class="preview-stage">
+    <section id="gallery" aria-label="悬挂画廊" hidden></section>
+    <section id="retro" aria-label="复古电脑" hidden></section>
+    <section id="game-thought" lang="en" aria-label="思考粒子" hidden></section>
+  </div>
 </dialog>
 <footer class="site-footer">
   <div class="site-credit">© 2026 Havana</div>
@@ -193,7 +375,8 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
     <h3>逐项核对来源</h3>
     <p>部分交互参考了 LeiBox 收录的示例。收录平台、原设计者和代码作者可能不同。以下是目前已知的部分来源，尚未逐项核实全部授权。</p>
     <ul>
-      <li>作品集环形布局 · <a href="https://github.com/leishifu666/LeiBox/tree/main/src/components/not-found-experiments">LeiBox / Not Found Experiments</a></li>
+      <li>交互实验室导览 · <a href="https://github.com/leishifu666/LeiBox/blob/main/src/components/landing/agent-demo.tsx">LeiBox 首页交互演示</a></li>
+      <li>作品集滚动交互 · <a href="https://leibox.pantoria.cn/">LeiBox 首页</a></li>
       <li>文字选区开花 · <a href="https://leibox.pantoria.cn/docs/animations/selection-flower">LeiBox 示例</a></li>
       <li>玻璃菜单与雨量滑块 · <a href="https://github.com/bilalgursen/liquid-glass">Liquid Glass</a></li>
       <li>主题切换 · <a href="https://github.com/leishifu666/LeiBox/blob/021b400375a4dd7ae896a3bd29d026719be81701/src/lib/liquid-glass/theme-turn.ts">LeiBox / Liquid Glass</a> · <a href="THEME-LICENSE.txt">许可说明</a></li>
@@ -210,6 +393,16 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
   </div>
 </dialog>
 <div id="quick-menu" popover="auto" lang="en" role="region" aria-label="Quick menu">
+  <label class="weather-choice">Weather
+    <select id="weather-mode">
+      <option value="auto">Auto</option>
+      <option value="rain">Rain</option>
+      <option value="sun">Sunny</option>
+      <option value="hail">Hail</option>
+      <option value="snow">Snow</option>
+      <option value="dust">Sandstorm</option>
+    </select>
+  </label>
   <div class="rain-level">
   <label for="rain-size">Rain intensity</label><output for="rain-size">50</output>
   <div class="rain-row">
@@ -223,11 +416,12 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 </div>
   <div class="quick-heading">Jump to</div>
   <div class="quick-links">
-    <a href="#home">Home</a><a href="#experience">Experience</a>
+    <a href="#home">Home</a><a href="#desktop">Desktop</a><a href="#experience">Experience</a>
     <a href="#projects">Projects</a><a href="#skills">Skills</a>
     <a href="#education">Education</a><a href="#life">Beyond Code</a>
-    <a href="#portfolio">Portfolio</a>
+    <a href="#portfolio">Playground</a>
     <a href="#gallery">Gallery</a><a href="#lookbook">Lookbook</a>
+    <a href="#faces">Avatar</a>
     <a href="#retro">Retro Computer</a><a href="#game-thought">Game Ideas</a>
   </div>
 </div>
@@ -236,8 +430,8 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
     <canvas class="pass-grid" aria-hidden="true"></canvas>
     <div id="badge-help">拖动工牌，松手后回摆。轻点或按空格翻面，方向键摆动，Esc 关闭。</div>
     <div class="pass-actions">
-      <button type="button" id="pass-share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c0-7 3-11 11-11V3l8 8-8 8v-5c-5 0-8 1-11 5Z"/></svg>分享工卡</button>
-      <button type="button" id="pass-save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 14v5q0 2 2 2h14q2 0 2-2v-5"/></svg>保存工卡海报</button>
+      <button type="button" id="pass-share" aria-disabled="true" title="仅展示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19c0-7 3-11 11-11V3l8 8-8 8v-5c-5 0-8 1-11 5Z"/></svg>分享工卡</button>
+      <button type="button" id="pass-save" aria-disabled="true" title="仅展示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 14v5q0 2 2 2h14q2 0 2-2v-5"/></svg>保存工卡海报</button>
     </div>
     <output class="pass-status" role="status"></output>
   </div>

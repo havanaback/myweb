@@ -207,7 +207,6 @@
     c.letterSpacing='1.85px';c.fillText('HAVANA WORD',22,371);
     for(let i=0;i<4;i++)box(c,224+(i%2)*6,361+Math.floor(i/2)*6,2.7,2.7,1.4,i===1?'#999ba0':'#d5d6d9');
   }
-  // An external, lazy data URI keeps the poster canvas exportable even on file://.
   let artReady;
   function prepareArt() {
     if(artReady)return artReady;
@@ -215,7 +214,7 @@
       const script=document.createElement('script');
       script.avatar=portrait;
       portrait.onload=()=>{if(dialog.open)paintFace(front,false);resolve()};
-      script.onerror=portrait.onerror=()=>{notify('头像读取失败，已使用字母头像');resolve()};
+      script.onerror=portrait.onerror=()=>{status.textContent='头像读取失败，已使用字母头像';resolve()};
       if(location.protocol==='file:'){
         script.src='./badge-art.js';
         document.head.append(script);
@@ -441,53 +440,6 @@
   };
 
   // Render the same artwork, woven band and metal fastener at export resolution.
-  let posterPromise,messageTimer;
-  function notify(text){
-    clearTimeout(messageTimer);status.textContent=text;
-    messageTimer=setTimeout(()=>status.textContent='',2600);
-  }
-  function poster(){
-    if(posterPromise)return posterPromise;
-    posterPromise=prepareArt().then(()=>new Promise((resolve,reject)=>{
-      const sheet=document.createElement('canvas');
-      sheet.width=1200;sheet.height=1600;
-      const c=sheet.getContext('2d');c.scale(2.5,2.5);
-      paintGrid(c,480,640);
-      c.translate(240,0);
-      drawLanyard(c,0,-38,0,106,1.08,0);
-      c.shadowColor='#13204742';c.shadowBlur=75;c.shadowOffsetY=38;
-      const printFace=document.createElement('canvas');
-      paintFace(printFace,false,3);
-      c.drawImage(printFace,-138.24,119,276.48,442.8);
-      c.shadowColor='transparent';c.fillStyle='#30303c';c.textAlign='center';
-      c.font='600 16px '+family;c.fillText('我写代码，也写故事。',0,604);
-      sheet.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG export failed')),'image/png');
-    })).catch(error=>{posterPromise=null;throw error});
-    return posterPromise;
-  }
-  get('#pass-save').onclick=async()=>{
-    try{
-      const blob=await poster(),a=document.createElement('a');
-      a.href=URL.createObjectURL(blob);a.download='Havana-工牌.png';
-      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-      notify('已生成工卡海报');
-    }catch{notify('海报生成失败，请重试')}
-  };
-  get('#pass-share').onclick=async()=>{
-    try{
-      const blob=await poster();
-      const files=[new File([blob],'Havana.png',{type:blob.type})];
-      if(navigator.canShare?.({files})&&navigator.share){
-        await navigator.share({files,title:'Havana Word！'});
-      }else if(window.ClipboardItem&&navigator.clipboard?.write){
-        await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
-        notify('工卡图片已复制，可直接粘贴分享');
-      }else notify('当前浏览器不支持分享，请先保存海报');
-    }catch(error){
-      if(error.name!=='AbortError')notify('分享不可用，请先保存海报');
-    }
-  };
-
   const opener=document.querySelector('#badge-open');
   let warmed=false;
   function warm(){
@@ -516,7 +468,7 @@
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   dialog.addEventListener('close',()=>{
     cancelAnimationFrame(frame);frame=0;drag=null;
-    clearTimeout(messageTimer);status.textContent='';
+
     strap.width=strap.height=1;
     cancelAnimationFrame(glassFrame);
     removeGlass?.();

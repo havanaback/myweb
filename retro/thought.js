@@ -231,8 +231,7 @@ window.mountGameThought=function(host,options={}){
  on(media,'change',()=>update());on(document,'visibilitychange',sync);update();observer.observe(root);
  return {update,destroy(){abort.abort();observer.disconnect();theme.disconnect();clearFeedback();cancelAnimationFrame(frame);root.remove()}}
 };
-const host=document.getElementById('game-thought');
-if(host){
+for(const host of document.querySelectorAll('#game-thought,#demo-game-thought')){
  const instance=window.mountGameThought(host);
  window.addEventListener('pagehide',e=>{if(!e.persisted)instance.destroy()})
 }
