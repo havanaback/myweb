@@ -9,9 +9,9 @@
     ['diary.jpg','白手起家日记','https://www.taptap.cn/app/1133142?os=pc'],
     ['retro.png','复古电脑','retro','轻点屏幕换色，拖远电脑拔掉电源'],
     ['game-thought.png','思考粒子','game-thought','拖动模型旋转，点击播放键重播'],
-    ['sprout.png','Sprout 桌宠','https://github.com/havanaback/Sprout'],
+    ['inkcat.png','Sprout 桌宠','https://github.com/havanaback/Sprout'],
     ['kacha.png','咔嚓','https://github.com/havanaback/KaCha'],
-    ['snow-flight.svg','光之战线','https://www.taptap.cn/app/896471?os=pc']
+    ['light-front.jpg','光之战线','https://www.taptap.cn/app/896471?os=pc']
   ];
   const section=document.querySelector('#portfolio'),ring=section.querySelector('.work-ring');
   const center=section.querySelector('.work-center'),opening=section.querySelector('.work-opening');
@@ -23,10 +23,22 @@
     thumb.alt=title;
     thumb.loading='lazy';
     thumb.src='portfolio/'+file;
-    if(file==='sprout.png'||file==='kacha.png'){
-      card.className='software '+file.split('.')[0];
+    if(file==='inkcat.png'||file==='kacha.png'){
+      card.className=file==='inkcat.png'?'software sprout':'software kacha';
       const art=document.createElement('span'),label=document.createElement('strong');
       art.append(thumb);
+      if(file==='kacha.png'){
+        const outlet=document.createElement('b');
+        outlet.className='paper-out';
+        outlet.setAttribute('aria-hidden','true');
+        for(let n=0;n<8;n++){
+          const strip=document.createElement('b');
+          strip.style.setProperty('--tilt',(n-3.5)*4+'deg');
+          strip.style.setProperty('--delay',(n*3%8)*.025+'s');
+          outlet.append(strip);
+        }
+        art.append(outlet);
+      }
       label.textContent=title;
       card.append(art,label);
     }else card.append(thumb);

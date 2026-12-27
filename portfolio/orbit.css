@@ -53,9 +53,55 @@ html:has(#work-preview[open]){overflow:hidden}
 .software strong{font:700 clamp(11px,min(1.4vw,2vh),22px)/1.2 system-ui}
 .software span{display:block;width:70%;aspect-ratio:48/52;overflow:hidden}
 .work-ring .software img{image-rendering:pixelated;box-shadow:none;object-fit:contain;border-radius:0}
-.work-ring .sprout img{width:800%;height:1100%;max-width:none;max-height:none;transform-origin:6.25% 4.545%}
+.sprout span{position:relative}
+.work-ring .sprout img{width:800%;height:1200%;max-width:none;max-height:none;image-rendering:auto;translate:0 -50%}
+.sprout span:after{content:'';position:absolute;background:#050505;width:9%;aspect-ratio:1;border-radius:50%;left:14%;bottom:6%}
+
+.work-ring a.software:is(:hover,:focus-visible) img{transform:none}
+.work-ring a.software:after{display:none}
+.software:is(:hover,:focus-visible) strong{text-decoration:underline;text-underline-offset:3px}
+.kacha span{position:relative;isolation:isolate}
+.kacha span:before,.paper-out b{background:repeating-linear-gradient(#fff 0 12%,#adc0d4 12% 17%,#fff 17% 25%)}
+.kacha span:before{z-index:1;content:'';position:absolute;bottom:61%;left:27%;width:46%;height:34%;border:1px solid #26364a;box-sizing:border-box;transform-origin:bottom;clip-path:inset(0 0 100%);opacity:0}
+.paper-out{position:absolute;inset:61% 10% 0;display:flex;justify-content:center;gap:1.5%;overflow:hidden}
+.paper-out b{width:6.5%;height:85%;transform-origin:top;translate:0 -110%;box-shadow:1px 0 #27354d33}
 @media(prefers-reduced-motion:no-preference){
- .sprout:is(:hover,:focus-visible) img{animation:sprout-hop 1s steps(8) infinite}
+ .sprout:is(:hover,:focus-visible) img{animation:cat-frames .72s steps(8) infinite,cat-actions 2.88s steps(1) infinite}
+ .sprout:is(:hover,:focus-visible) span:after{animation:cat-ball 2.88s ease-in-out infinite}
+ .kacha:is(:hover,:focus-visible) span:before{animation:paper-feed 1.9s infinite}
+ .kacha:is(:hover,:focus-visible) .paper-out b{animation:paper-strip 1.9s var(--delay) infinite}
+ .kacha:is(:hover,:focus-visible) img{animation:motor 1.9s steps(2) infinite}
 }
-@keyframes sprout-hop{from{translate:0 -36.3636%}to{translate:-100% -36.3636%}}
+/* Eight frames per row: watch, stretch, pounce, recover. */
+@keyframes cat-frames{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@keyframes cat-actions{
+ 0%{translate:0 -25%}
+ 25%{translate:0 -41.666667%}
+ 50%{translate:0 -50%}
+ 75%{translate:0 -66.666667%}
+}
+@keyframes cat-ball{
+ 0%,100%{translate:0}
+ 17%{translate:250% -45%}
+ 37%{translate:70% 0}
+ 53%{translate:0 -40%}
+ 65%{translate:-130% -170%}
+ 74%{translate:-115% 0}
+ 83%{translate:-80% -60%}
+}
+@keyframes paper-feed{
+ 0%{opacity:0;translate:0 -9%;clip-path:inset(0)}
+ 12%,22%{opacity:1;translate:0 0;clip-path:inset(0)}
+ 63%,100%{opacity:1;translate:0 100%;clip-path:inset(0 0 100%)}
+}
+@keyframes paper-strip{
+ 0%,27%{translate:0 -110%;rotate:0deg}
+ 65%{translate:0 -10%;rotate:var(--tilt)}
+ 87%,100%{translate:0 120%;rotate:var(--tilt)}
+}
+@keyframes motor{
+ 0%,22%,68%,100%{translate:0}
+ 26%,34%,42%,50%,58%{translate:1px}
+ 30%,38%,46%,54%,62%{translate:-1px}
+}
 @media(max-width:719px){.software span{width:60%}}
