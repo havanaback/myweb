@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GitHub Cat</title>
+<style>body{margin:0;text-align:center;font:15px system-ui}button{cursor:pointer}</style>
+<div id="demo"></div><button id="copy">复制示例</button><p role="status"></p>
+<script src="GitHubCatEngine.js"></script>
+<script>
+const statusLine=document.querySelector('p')
+const cat=mountGitHubCat(document.querySelector('#demo'),{height:innerHeight*.75,onClick(){statusLine.textContent='已点击 · 本地演示'}})
+document.querySelector('#copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText('import { GitHubCat } from "./GitHubCat";\nexport default function App(){return <GitHubCat />}');statusLine.textContent='已复制'}
+ catch{statusLine.textContent='复制失败，请检查剪贴板权限'}
+}
+</script>

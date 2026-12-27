@@ -1,0 +1,20 @@
+#jelly{text-align:center;margin:clamp(60px,7vw,96px) auto;max-width:960px;overflow:clip}
+#jelly h2{margin-bottom:12px}
+#jelly p{margin:0;font:14px/1.6 system-ui;opacity:.7}
+#jelly>button{position:relative;display:block;width:min(90vw,410px);aspect-ratio:1;margin:0 auto -12px;background:none;border:0;touch-action:none;cursor:grab}
+#jelly>button:active{cursor:grabbing}
+#jelly canvas{image-rendering:auto}
+#jelly>button:before{content:'';position:absolute;inset:57% 9% 6%;background:radial-gradient(ellipse,color-mix(in srgb,var(--fruit) 54%,transparent),transparent 69%);filter:blur(6px)}
+#jelly>button:not(:has(canvas)):after{content:'';position:absolute;inset:24% 18%;border-radius:45% 45% 32% 32%;background:radial-gradient(ellipse at 30% 15%,white,transparent 22%),var(--fruit)}
+#jelly>div{padding:8px 0;position:relative;display:flex;gap:17px;justify-content:center}
+#jelly div button{width:32px;height:32px;border-radius:50%;border:0;box-shadow:inset -3px -4px 7px #0002,inset 3px 4px 6px #fff9;cursor:pointer}
+#jelly div [aria-pressed=true]{outline:2px solid currentColor;outline-offset:4px}
+#home .repo-star.catBtn{justify-content:center;gap:8px;font-size:15px;font-weight:500}
+@media(max-width:520px){#home .repo-star.catBtn{width:135px!important;height:42px!important;padding:0}}
+#jelly>button{margin:-32px auto -30px;width:min(96vw,480px)}
+#jelly>button:before{inset:68% 19% 16%;filter:blur(3px)}
+#jelly p{position:relative;z-index:1;pointer-events:none}
+.jelly-tag{position:absolute;left:var(--side);top:21%;transform:translate(-50%,-50%) rotate(-7deg);color:#28183f;font:1000 clamp(19px,3vw,35px) system-ui;white-space:nowrap;paint-order:stroke fill;-webkit-text-stroke:6px white;filter:drop-shadow(0 3px 2px #4d244329);pointer-events:none}
+.jelly-tag:first-letter{color:#ef3278}
+@media(min-width:760px){.jelly-tag{left:calc(50% + (var(--side) - 50%)*1.65)}}
+

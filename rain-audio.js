@@ -66,61 +66,6 @@
     if (!context) createRain();
     context.resume().then(()=>{unlocked=true;sync()},status);
   }
-  // Original paper friction, crease and landing, rendered at 44.1 kHz with peak normalization.
-  const paper = new Audio('audio/PageRustle.wav');
-  paper.preload = 'auto';
-  paper.volume = 1;
-  const test=document.getElementById('paper-test');
-  const retry=document.createElement('button');
-  retry.id='paper-retry';
-  retry.hidden=true;
-  document.body.append(retry);
-  test.onclick=retry.onclick=()=>turnPage(true);
-  paper.onplaying=()=>{
-    retry.hidden=true;
-    test.classList.add('playing');
-  };
-  paper.onpause=()=>test.classList.remove('playing');
-  let lastTurn = -Infinity, frame = 0;
-  function turnPage(manual=false, back=false){
-    const now = performance.now();
-    if(document.hidden || (!manual && (!retry.hidden || !paper.paused || now-lastTurn<650)))return;
-    lastTurn = now;
-    if(paper.error)paper.load();
-    paper.currentTime = 0;
-    paper.preservesPitch = false;
-    paper.playbackRate = manual ? 1 : (back ? .91 : 1) + Math.random() * .08;
-    paper.play().catch(error=>{
-      if(error.name==='AbortError')return;
-      retry.textContent=error.name==='NotAllowedError'?'点击开启翻页声':'翻页声加载失败，点击重试';
-      retry.hidden=false;
-    });
-  }
-  document.addEventListener('visibilitychange',()=>{
-    if(document.hidden)paper.pause();
-  });
-  window.addEventListener('pagehide',()=>paper.pause());
-  const chapters=[...document.querySelectorAll('#home,#desktop,.page>section,#portfolio,#lookbook,#faces,#messages')];
-  let current,priorY=scrollY,anchor=scrollY;
-  function measure(){
-    const line=innerHeight*.46;
-    let next=chapters[0];
-    for(const section of chapters){
-      if(section.closest('dialog'))continue;
-      if(section.getBoundingClientRect().top>line)break;
-      next=section;
-    }
-    if(current && priorY!==scrollY && (current!==next || Math.abs(scrollY-anchor)>=innerHeight*.60)
-        && !document.querySelector('dialog[open]')){
-      anchor=scrollY;
-      turnPage(false, scrollY < priorY);
-    }
-    current=next;
-    priorY=scrollY;
-    frame=0;
-  }
-  measure();
-  addEventListener('scroll',()=>{if(!frame)frame=requestAnimationFrame(measure)},{passive:true});
   for (const event of ['pointerdown','touchend','click','keydown'])
     window.addEventListener(event,unlock,{capture:true,passive:true});
   document.addEventListener('visibilitychange',sync);

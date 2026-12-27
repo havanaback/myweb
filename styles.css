@@ -88,7 +88,7 @@ summary:hover,#life a:hover{color:#bc331f}
 #skills dd+dt{margin-top:20px}
 #life b{display:block;margin-bottom:8px}
 #education time{display:block;margin-bottom:6px}
-#education h2{margin-bottom:20px}
+
 #education ul{font-size:15px}
 article{display:block}
 .intro p{max-width:20em;width:90%}
@@ -486,37 +486,19 @@ body>canvas:is([data-glass-gather],[data-sweep-band]){image-rendering:auto}
 #home.lake-full small,[data-theme=dark] #home.lake-full small{color:white;text-shadow:0 1px 3px #102536,0 0 6px #102536}
 
 
-/* Ink lettering and small hand-drawn chapter marks. */
-:root{--vermillion:#e84b32;--caption-ink:#393531}
-[data-theme=dark]{--vermillion:#ff805f;--caption-ink:#f3e3d8}
+/* Section headings */
 h2.chapter{
-  position:relative;display:flex;align-items:center;gap:.36em;width:fit-content;
-  margin-bottom:clamp(26px,3vw,38px);
-  font:600 italic clamp(29px,3.4vw,42px)/1.42 STKaiti,KaiTi,var(--typeface);
-  letter-spacing:-.045em;white-space:nowrap
+  width:fit-content;
+  margin:0 auto clamp(24px,3vw,36px);
+  font:600 clamp(25px,2.5vw,34px)/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  text-align:center;
+  letter-spacing:.045em;
+  padding-inline-start:.045em;
 }
-h2.chapter::before{display:none}
-h2.chapter::after{
-  content:"";position:absolute;left:1.52em;right:-.12em;bottom:-.1em;height:.14em;
-  border-top:.055em solid var(--vermillion);border-radius:50%;
-  transform:rotate(-3deg);transform-origin:left
-}
-h2.chapter>svg,#faces h2.chapter>svg{
-  display:block;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2.15;
-  stroke-linecap:round;stroke-linejoin:round;transform:rotate(-9deg)
-}
-.chapter .ink{fill:var(--vermillion)}
-#faces .chapter,#messages .chapter{margin-inline:auto}
+h2.chapter::before,h2.chapter::after{content:none}
 .page :is(dt,article>b){font:600 clamp(15px,1.35vw,17px)/1.85 system-ui,"Microsoft YaHei",sans-serif}
 #skills dt{align-self:start;width:fit-content;background:linear-gradient(transparent 70%,#f2754e35 70% 92%,transparent 92%);padding-inline:2px}
 .page time{font:500 14px/2 ui-monospace,Consolas,monospace;letter-spacing:-.035em}
 .page summary{font-weight:500}
 #education li::marker,.page summary::marker{color:var(--vermillion)}
-@media(prefers-reduced-motion:no-preference){
-  .chapter.arrived::after{animation:ink-line .62s .1s ease-out backwards}
-  .chapter.arrived>svg{animation:sketch-in .68s ease-out}
-  h2.chapter:hover>svg{animation:sketch-wiggle .54s ease-in-out}
-}
-@keyframes ink-line{from{transform:rotate(-3deg) scaleX(0)}}
-@keyframes sketch-in{from{opacity:0;transform:translateY(-.28em) rotate(-30deg) scale(.75)}60%{transform:rotate(6deg) scale(1.1)}}
-@keyframes sketch-wiggle{30%{transform:translateY(-.12em) rotate(10deg)}70%{transform:rotate(-17deg)}}
+
