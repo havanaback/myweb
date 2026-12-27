@@ -220,7 +220,6 @@
   if(demo){
     root.resetDemo=()=>{spec=initial.slice();tab=7;render()};
     root.resetDemo();
-    document.querySelector('.docs-art [data-face-cover]').innerHTML=avatar([4,1,3,8,1,2,3,2,1,1,2]);
     return;
   }
   const actions=root.querySelectorAll('.face-actions button');

@@ -3,7 +3,7 @@
   const pages=[...box.querySelectorAll('.studio-screen>section')];
   const dock=[...box.querySelectorAll('.mac-dock button')];
   const cursor=q('.studio-pointer'),press=q('.pointer-press'),win=q('.mac-window');
-  const fileView=q('.mac-files'),agent=q('.mac-agent'),screen=q('.studio-screen');
+  const agent=q('.mac-agent'),screen=q('.studio-screen');
   const input=q('.mac-text'),send=q('.mac-send'),result=q('.mac-result');
   dock.forEach(button=>{
     button.tabIndex=-1;
@@ -20,51 +20,11 @@
   ];
   const order=[1,2,3,0];
   let index=order[0],app=1,session,visited=false,turn;
-  const icons={
-    book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15',
-    mail:'M2 5h20v14H2z M2 6l10 8L22 6',search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6',
-    code:'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
-    sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',
-    spark:'M10 4l2 7 7 2-7 2-2 7-2-7-6-2 6-2z M19 2v6m-3-3h6',
-    grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
-    layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
-    left:'M20 12H4l7-7M4 12l7 7',right:'M4 12h16l-7-7m7 7-7 7',
-    reset:'M3 4v6h6M3 10a9 9 0 1 1 2 8',expand:'M14 4h6v6M20 4 4 20m0-6v6h6',
-    save:'M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6',
-    chat:'M6 18Q0 15 4 9q0-6 7-6 6-3 9 5 5 6-2 10-6 6-12 0ZM8 9l2 3-2 3m5 0h3'
-  };
-  fileView.querySelectorAll('[data-icons]').forEach(el=>{
-    el.insertAdjacentHTML('afterbegin',el.dataset.icons.split(' ').map(id=>
-      '<svg viewBox="0 0 24 24"><path d="'+icons[id]+'"/></svg>').join(''));
-  });
-  const pop=q('.docs-pop'),copy=q('.docs-copy');
-  const covers=pages.map((page,i)=>{
-    const img=i===0?document.createElement('div'):new Image();
-    if(i===0)img.dataset.faceCover='';
-    else {img.src='portfolio/'+page.id.slice(5)+'.png';img.alt='';img.loading='lazy'}
-    q('.docs-art').append(img);
-    return img;
-  });
-  const links=works.map(([name])=>{
-    const item=document.createElement('button');item.textContent=name;return item;
-  });
-  q('.docs-links').append(...order.map(i=>links[i]));
-  function selectWork(i){
-    index=i;
-    links.forEach((el,j)=>el.classList.toggle('picked',i===j));
-    covers.forEach((el,j)=>el.hidden=i!==j);
-    q('.docs-line strong').textContent=works[i][0];
-    q('.docs-description').textContent=works[i][2];
-    pop.hidden=true;
-    copy.classList.remove('copied');
-    copy.lastChild.textContent='复制给 AI';
-  }
   function view(panel,title,origin){
     turn?.cancel();turn=null;
-    for(const el of [screen,agent,fileView])el.hidden=panel!==el;
+    for(const el of [screen,agent])el.hidden=panel!==el;
     pages.forEach((el,i)=>el.hidden=panel!==screen||i!==index);
     q('.mac-space').scrollTop=0;
-    win.classList.toggle('in-docs',panel===fileView);
     win.classList.toggle('in-chat',panel===agent);
     q('.mac-title').textContent=title;
     dock.forEach((b,i)=>b.setAttribute('aria-pressed',String(app===i)));
@@ -76,16 +36,11 @@
 
     }
   }
-  function library(id=1,initial=false){
-    app=id;
-    view(fileView,id?'Playground · 作品库':'飞书 · 我的作品',initial?undefined:id);
-    selectWork(initial?order[0]:index);
-  }
   function preview(){
     app=1;
     view(screen,works[index][0],1);
   }
-  function chat(id,typing=false){
+  function chat(id,typing=false,initial=false){
     app=id;
     const name=dock[id].dataset.name;
     const icon=dock[id].firstElementChild.cloneNode(true);
@@ -93,7 +48,12 @@
     if(id===2)q('.mac-logo').innerHTML='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linejoin="round" stroke-linecap="round"><path d="M16 49C7 46 4 34 11 27C9 17 20 9 29 12C37 5 50 13 50 22C60 27 59 41 50 45C47 56 35 59 28 53Q20 55 16 49Z"/><path d="m23 27 4 6-4 6m11 0h8"/></svg>';
     else q('.mac-logo').replaceChildren(icon);
     q('.mac-file').textContent='▧  '+works[index][0]+' · 交互说明';
-    result.replaceChildren(covers[index].cloneNode(true),works[index][0]+'　打开预览 ↗');
+    const cover=index===0?document.createElement('div'):new Image();
+    if(index===0){
+      cover.dataset.faceCover='';
+      cover.innerHTML=faces.querySelector('.portrait')?.innerHTML || '';
+    }else{cover.src='portfolio/'+pages[index].id.slice(5)+'.png';cover.alt=''}
+    result.replaceChildren(cover,works[index][0]+'　打开预览 ↗');
     win.classList.toggle('is-codex',id===2);
     q('.mac-agent strong').textContent=name;
     q('.mac-tool').textContent=id===2?'GPT-6.3 Astra  High':'Claude';
@@ -102,7 +62,7 @@
     q('.mac-thread').hidden=result.hidden=true;
     input.textContent=typing?'':works[index][1];
     send.disabled=false;
-    view(agent,name+' · '+works[index][0],id);
+    view(agent,name+' · '+works[index][0],initial?undefined:id);
   }
   function stop(){
     session?.abort();session=null;
@@ -200,17 +160,9 @@
       cursor.style.opacity=1;
       for(const i of order){
         if(i===0)faces.resetDemo();
-        if(index!==i)await point(links[i],()=>selectWork(i));
-        await wait(1250);
-        await point(copy,()=>{pop.hidden=false});
-        await point(pop.firstElementChild,()=>{
-          pop.hidden=true;
-          copy.classList.add('copied');
-          copy.lastChild.textContent='已复制';
-        });
         const id=i===0?3:2;
-        await wait(600);
-        await point(dock[id],()=>chat(id,true),.5,.5,850);
+        if(i===order[0])chat(2,true,true);
+        else await point(dock[id],()=>{index=i;chat(id,true)},.5,.5,850);
         await point(input,()=>input.classList.add('typing'),.24);
         for(const ch of works[i][1]){await wait(45);input.textContent+=ch}
         await wait(480);
@@ -220,7 +172,6 @@
         await point(result,preview);
         await perform();
         await wait(1100);
-        if(i!==order[order.length-1])await point(dock[1],()=>library());
       }
     }catch(e){if(!signal.aborted)throw e}
     finally{if(!signal.aborted)stop()}
@@ -232,9 +183,9 @@
   }).observe(box);
   motion.addEventListener('change',stop);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-  library(1,true);stop();
+  index=order[0];chat(2,false,true);stop();
   new IntersectionObserver(([entry])=>{
-    if(!entry.isIntersecting){visited=false;stop();library(1,true);return}
+    if(!entry.isIntersecting){visited=false;stop();index=order[0];chat(2,false,true);return}
     if(entry.intersectionRatio>=.5&&!visited&&!motion.matches)play();
   },{threshold:[0,.5]}).observe(box);
 })();

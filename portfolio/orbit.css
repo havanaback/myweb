@@ -14,7 +14,7 @@
 #works-title:before{display:none}
 .work-center p{font:13px/1.6 system-ui;margin:5px auto}
 .work-tag{position:absolute;background:var(--paper);border:1px solid #8882;padding:.65em 1em;box-shadow:0 8px 22px #15152110;font:600 clamp(10px,1vw,16px) system-ui;border-radius:8px;pointer-events:none}
-.work-ring :is(a,button){display:block;position:absolute;width:min(14vw,23vh,230px);aspect-ratio:.82;background:transparent;padding:0;border:0;cursor:pointer;color:inherit}
+.work-ring :is(a,button){display:block;position:absolute;width:min(13vw,18svh,214px);aspect-ratio:.82;background:transparent;padding:0;border:0;cursor:pointer;color:inherit}
 .work-ring img{width:100%;height:100%;object-fit:cover;display:block;border-radius:10px;box-shadow:0 10px 30px #17242d23;transition:transform .35s}
 .work-ring button img{object-fit:contain;background:#f5f5f5}
 .work-ring button{overflow:hidden;border-radius:10px;box-shadow:0 10px 30px #17242d23}
@@ -26,10 +26,10 @@
 .work-ring :is(a,button):is(:hover,:focus-visible):after,.work-ring button:after{opacity:1}
 @media(max-width:719px){
  .work-tag{display:none}
- .work-center{width:38vw}
+ .work-center{width:36vw}
  .work-center .play-word{font-size:7.6vw}
  .work-center p{font-size:11px;max-width:10em}
- .work-ring :is(a,button){width:min(26vw,16svh);aspect-ratio:.96}
+ .work-ring :is(a,button){width:min(24vw,14svh);aspect-ratio:.96}
  .work-ring button:after{content:attr(aria-label);font-size:10px;bottom:0;padding:2px 4px}
 }
 @media(prefers-reduced-motion:reduce){#portfolio{height:100svh}.work-ring img{transition:none}}
@@ -48,3 +48,14 @@ html:has(#work-preview[open]){overflow:hidden}
 .preview-stage #retro .rc-column{padding-block:44px;border:none}
 .preview-stage #gallery{height:clamp(300px,47vw,520px)}
 
+.work-ring a.software{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;background:#d5f3d9;color:#17392e;box-shadow:0 10px 30px #17242d23;border-radius:10px;overflow:hidden}
+.work-ring a.kacha{background:#ffe1ca;color:#572f25}
+.software strong{font:700 clamp(11px,min(1.4vw,2vh),22px)/1.2 system-ui}
+.software span{display:block;width:70%;aspect-ratio:48/52;overflow:hidden}
+.work-ring .software img{image-rendering:pixelated;box-shadow:none;object-fit:contain;border-radius:0}
+.work-ring .sprout img{width:800%;height:1100%;max-width:none;max-height:none;transform-origin:6.25% 4.545%}
+@media(prefers-reduced-motion:no-preference){
+ .sprout:is(:hover,:focus-visible) img{animation:sprout-hop 1s steps(8) infinite}
+}
+@keyframes sprout-hop{from{translate:0 -36.3636%}to{translate:-100% -36.3636%}}
+@media(max-width:719px){.software span{width:60%}}

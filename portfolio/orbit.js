@@ -9,6 +9,8 @@
     ['diary.jpg','白手起家日记','https://www.taptap.cn/app/1133142?os=pc'],
     ['retro.png','复古电脑','retro','轻点屏幕换色，拖远电脑拔掉电源'],
     ['game-thought.png','思考粒子','game-thought','拖动模型旋转，点击播放键重播'],
+    ['sprout.png','Sprout 桌宠','https://github.com/havanaback/Sprout'],
+    ['kacha.png','咔嚓','https://github.com/havanaback/KaCha'],
     ['snow-flight.svg','光之战线','https://www.taptap.cn/app/896471?os=pc']
   ];
   const section=document.querySelector('#portfolio'),ring=section.querySelector('.work-ring');
@@ -21,7 +23,13 @@
     thumb.alt=title;
     thumb.loading='lazy';
     thumb.src='portfolio/'+file;
-    card.append(thumb);
+    if(file==='sprout.png'||file==='kacha.png'){
+      card.className='software '+file.split('.')[0];
+      const art=document.createElement('span'),label=document.createElement('strong');
+      art.append(thumb);
+      label.textContent=title;
+      card.append(art,label);
+    }else card.append(thumb);
     card.dataset.label=title+(tip?' · 体验':' ↗');
     if(tip){
       card.type='button';
@@ -48,18 +56,20 @@
     [8,8,[-10,71],[-2,77],[17,92],[48,95],[72,86],[88,64],[83,47],[76,37],[68,35]],
     [11,-7,[109,38],[98,20],[68,11],[35,15],[12,34],[12,57],[18,70]],
     [10,-5,[-6,72],[26,98],[54,95],[80,84],[85,62],[84,48],[71,58],[66,71],[65,79]],
+    [8,-6,[116,74],[92,92],[55,96],[19,71],[12,38],[23,17],[48,14],[67,19]],
+    [9,5,[-14,17],[7,44],[32,74],[63,94],[90,77],[94,48],[87,36]],
     [6,-6,[97,100],[88,85],[69,67],[54,40],[44,24],[46,16],[50,15]],
     [6,-7,[95,83],[103,73],[108,58],[103,35],[83,22],[60,19],[37,28],[30,34],[28,38]],
     [9,6,[-6,72],[3,80],[26,98],[54,95],[80,84],[85,62],[84,48],[72,45]],
-    [9,-6,[99,18],[100,21],[105,35],[101,55],[91,76],[71,88],[59,88],[50,90]]
+    [9,-6,[99,18],[100,21],[105,35],[101,55],[91,76],[71,88],[58,73],[50,60]]
   ];
   const chips=['✦　游戏设计','✳　交互开发','✎　故事创作'].map(text=>{
     const tag=document.createElement('span');
     tag.className='work-tag';tag.textContent=text;ring.append(tag);return tag;
   });
   const layers=cards.concat(chips);
-  const desktop=[[10,49],[90,49],[18,19],[82,19],[39,81],[82,81],[61,19],[18,81],[61,81],[39,19]];
-  const mobile=[[16,35],[84,35],[17,14],[83,14],[50,86],[83,85],[50,14],[17,85],[84,65],[16,65]];
+  const desktop=[[10,40],[90,40],[23,18],[77,18],[41,82],[77,82],[59,82],[23,82],[10,66],[59,18],[90,66],[41,18]];
+  const mobile=[[16,32],[84,32],[17,12],[83,12],[50,88],[83,88],[50,12],[17,88],[84,68],[16,68],[84,50],[16,50]];
   const clamp=v=>Math.max(0,Math.min(1,v));
   const ease=v=>v*v*(3-2*v);
   function sample(points,t){

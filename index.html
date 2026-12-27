@@ -23,19 +23,19 @@
 <script src="retro/start.js" defer></script>
 <link rel="stylesheet" href="retro/thought.css">
 <script src="retro/thought.js" defer></script>
-<link rel="stylesheet" href="portfolio/studio.css">
+<link rel="stylesheet" href="portfolio/studio.css?v=codex12">
 <script src="SelectionFlowerEngine.js" defer></script>
 <script src="ParticleScroll.js" defer></script>
 <script src="InlineTextMorph.js" defer></script>
 <script src="gallery-art.js" defer></script>
-<link rel="stylesheet" href="portfolio/orbit.css">
-<script src="portfolio/orbit.js" defer></script>
+<link rel="stylesheet" href="portfolio/orbit.css?v=codex12">
+<script src="portfolio/orbit.js?v=codex12" defer></script>
 <script src="gallery.js" defer></script>
 <script src="lookbook.js" defer></script>
-<script src="portfolio/studio.js" defer></script>
+<script src="portfolio/studio.js?v=codex12" defer></script>
 <script src="burn.js" defer></script>
 <link rel="stylesheet" href="extras.css">
-<script defer src="extras.js"></script>
+<script defer src="extras.js?v=codex12"></script>
 </head>
 <body>
 <button id="entrance" type="button" aria-label="跳过推门开场" hidden></button>
@@ -74,7 +74,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
   <div class="studio">
     <div class="mac-window" inert>
       <div class="mac-bar">
-        <button class="mac-back" aria-label="返回作品库"><i></i><i></i><i></i></button>
+        <span class="mac-back" aria-hidden="true"><i></i><i></i><i></i></span>
         <div class="cx-navigation" aria-hidden="true">
           <svg viewBox="0 0 20 20"><rect x="2" y="3" width="16" height="14" rx="2"/><path d="M8 3v14"/></svg>
           <svg viewBox="0 0 20 20"><path d="M12 5l-5 5 5 5"/></svg>
@@ -83,45 +83,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
         <span class="mac-title"></span>
       </div>
       <div class="mac-space">
-        <div class="mac-files">
-          <div class="docs-top">
-            <div>首页　 经历　 <b>作品集 ⌄</b>　 交互实验室</div>
-            <span data-icons="mail search sun"></span>
-          </div>
-          <div class="docs-grid">
-            <div class="docs-side">
-              <small>入门指南</small>
-              <span data-icons="book">简介</span><span data-icons="code">开发记录</span><span data-icons="spark">AI 创作</span>
-              <small>作品集</small>
-              <span data-icons="grid">浏览全部 <i>4</i></span>
-              <span data-icons="layers"><b>交互实验室</b></span>
-              <div class="docs-links"></div>
-            </div>
-            <div class="docs-main">
-              <div class="docs-return">‹　返回作品集</div>
-              <div class="docs-line">
-                <strong></strong>
-                <button class="docs-copy" data-icons="spark">复制给 AI</button>
-                <span data-icons="left"></span><span data-icons="right"></span>
-                <div class="docs-pop" hidden>
-                  <div data-icons="spark">复制提示词</div>
-                  <div data-icons="code">复制完整代码包</div>
-                  <div data-icons="save">下载 ZIP</div>
-                  <div data-icons="book">复制页面 Markdown</div>
-                  <div data-icons="chat">在 Codex 中打开</div>
-                  <div data-icons="sun">在 Claude 中打开</div>
-                </div>
-              </div>
-              <div class="docs-description"></div>
-              <div class="docs-frame">
-                <div class="docs-art"></div>
-                <div class="docs-foot"><span data-icons="reset">重置</span><span data-icons="expand">完整预览</span></div>
-              </div>
-            </div>
-            <div class="docs-index"><small>本页目录</small><b>演示</b><span>交互说明</span><span>实现思路</span><span>提示词</span></div>
-          </div>
-        </div>
-        <div class="mac-agent" hidden>
+        <div class="mac-agent">
           <aside>
             <div class="cx-heading"><strong></strong><svg class="cx-chevron" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor"/></svg><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M6 12h12M9 18h6"/></svg>　<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0M15 15l6 6"/></svg></span></div>
             <div class="cx-menu">
