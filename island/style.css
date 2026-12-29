@@ -1,0 +1,24 @@
+#days{display:flex;align-items:center;gap:9px;font:14px system-ui;margin:18px 0 26px}
+#days small{opacity:.65;font-variant-numeric:tabular-nums}
+#days div{display:flex;gap:4px}
+#days b{position:relative;display:block;width:35px;height:46px;perspective:160px;font:600 33px/46px system-ui;text-align:center;color:white}
+#days b span{position:absolute;left:0;width:100%;height:50%;background:#252527;overflow:hidden;border-radius:5px 5px 1px 1px;top:0;transform-origin:bottom;backface-visibility:hidden;box-shadow:inset 0 -1px #0008}
+#days b .low{top:50%;line-height:0;background:#343436;border-radius:1px 1px 5px 5px;transform-origin:top}
+#dream{max-width:1140px;margin:78px auto;padding:0 16px}
+.lagoon{position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:22px;background:linear-gradient(#163869,#f8b79e 52%,#217c95)}
+.lagoon:fullscreen{border-radius:0}
+#dream canvas{image-rendering:auto}
+.lagoon{aspect-ratio:1.65;isolation:isolate;color:white;font:14px system-ui;user-select:none}
+.lagoon canvas{cursor:grab;touch-action:none}
+.lagoon canvas:active{cursor:grabbing}
+.lagoon.expanded{position:fixed;inset:0;z-index:9999;aspect-ratio:auto;border-radius:0}
+.lagoon .spots,.lagoon .sky-tools{position:absolute;display:flex;align-items:center;gap:3px;padding:5px;border:1px solid #fff5;border-radius:32px;background:#09253969;backdrop-filter:blur(16px);box-shadow:inset 0 1px #fff2,0 5px 16px #0623341a}
+.spots{bottom:20px;left:50%;transform:translateX(-50%)}
+.sky-tools{top:18px;right:18px}.lagoon .expand{width:36px;padding:0}
+.lagoon button{border:0;background:transparent;color:white;cursor:pointer;height:36px;white-space:nowrap;padding:0 15px;border-radius:23px;font:500 14px system-ui}
+.lagoon button:hover{background:#ffffff35}
+.lagoon button[aria-pressed=true]{background:white;color:#163c48}
+
+
+#dream p{text-align:center;font:13px/1.6 system-ui;opacity:.68}
+@media(max-width:680px){.lagoon{aspect-ratio:.76}.lagoon button{padding:0 10px;font-size:13px}.sky-tools{right:10px;top:10px}.spots{bottom:12px}}

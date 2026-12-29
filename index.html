@@ -40,7 +40,7 @@
 <script defer src="cat/GitHubCatEngine.js"></script>
 <script defer src="jelly/bundle.js"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>mountGitHubCat(document.querySelector('.repo-star')))</script>
-</head>
+<link rel="stylesheet" href="island/style.css"><script defer src="island/clock.js"></script></head>
 <body>
 <button id="entrance" type="button" aria-label="跳过推门开场" hidden></button>
 <script>
@@ -170,6 +170,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
     </div>
     <time>2026.08 — 2027.01</time>
   </header>
+  <div id="days" data-end="2027-02-17T00:00:00+08:00"><span>倒计时</span><div></div><span>天</span><small>2027.02.17</small></div>
   <div class="intern-row">
     <h4>制度签署系统<span>后端开发与维护</span></h4>
     <div class="workflow-cases">
@@ -308,6 +309,12 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 <div><div class="face-tabs"></div><div class="face-options"></div></div></div></section>
 </section>
 </div>
+<section id="dream"><h2 class="chapter">梦想的生活</h2>
+<div class="lagoon"><canvas aria-label="马尔代夫环礁三维地图"></canvas>
+<div class="sky-tools"><button class="expand" aria-label="全屏">⛶</button></div>
+<div class="spots" role="group" aria-label="地图位置"></div></div>
+<p>拖动旋转 · 滚轮或双指缩放 · 右键或双指拖动平移</p>
+</section>
 <section id="jelly">
 <h2 class="chapter">捏捏果冻</h2>
 <p>按住揉一揉，松手看它弹回来</p>
