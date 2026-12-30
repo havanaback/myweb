@@ -26,5 +26,4 @@ function refresh(){
  if(n)timer=setTimeout(refresh,Math.min(60000,diff-(n-1)*86400000+10))
 }
 refresh();document.addEventListener('visibilitychange',refresh);addEventListener('pageshow',refresh)
-new IntersectionObserver(([e],io)=>{if(e.isIntersecting){io.disconnect();const s=document.createElement('script');s.src='island/map.js';document.head.append(s)}},{rootMargin:'700px'}).observe(document.querySelector('#dream'))
 })()

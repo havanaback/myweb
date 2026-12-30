@@ -160,7 +160,8 @@ function init(){
  change(pad.style.getPropertyValue('--fruit'));draw();pad.append(renderer.domElement)
 }
 
-new IntersectionObserver(([entry],observer)=>{
+new IntersectionObserver((entries,observer)=>{
+ const entry=entries[entries.length-1]
  if(!entry.isIntersecting)return
  observer.disconnect()
  try{init()}catch{pad.onclick=()=>pad.animate([{scale:'1'},{scale:'1.2 .7'},{scale:'1'}],400)}

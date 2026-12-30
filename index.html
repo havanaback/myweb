@@ -38,9 +38,8 @@
 <script defer src="extras.js?v=face-png1"></script>
 <link rel="stylesheet" href="jelly/style.css">
 <script defer src="cat/GitHubCatEngine.js"></script>
-<script defer src="jelly/bundle.js"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>mountGitHubCat(document.querySelector('.repo-star')))</script>
-<link rel="stylesheet" href="island/style.css"><script defer src="island/clock.js"></script></head>
+<link rel="stylesheet" href="island/style.css?v=3d1"><script defer src="island/clock.js"></script><script defer src="3d-loader.js"></script></head>
 <body>
 <button id="entrance" type="button" aria-label="跳过推门开场" hidden></button>
 <script>
@@ -311,6 +310,7 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 </div>
 <section id="dream"><h2 class="chapter">梦想的生活</h2>
 <div class="lagoon"><canvas aria-label="马尔代夫环礁三维地图"></canvas>
+<div class="lagoon-loading" aria-live="polite"><span>正在加载 3D 岛屿…</span></div>
 <div class="sky-tools"><button class="expand" aria-label="全屏">⛶</button></div>
 <div class="spots" role="group" aria-label="地图位置"></div></div>
 <p>拖动旋转 · 滚轮或双指缩放 · 右键或双指拖动平移</p>
