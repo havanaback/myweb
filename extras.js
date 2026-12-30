@@ -252,6 +252,8 @@
       const canvas=document.createElement('canvas');
       canvas.width=1024;canvas.height=1024;
       const ctx=canvas.getContext('2d');
+      ctx.fillStyle=shade(6,spec[6]);
+      ctx.fillRect(0,0,canvas.width,canvas.height);
       ctx.drawImage(image,0,0,canvas.width,canvas.height);
       const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
       if(!blob)throw Error('png encode failed');
