@@ -231,9 +231,42 @@
     render();
   };
   reset.onclick=()=>{spec=initial.slice();tune=defaults();custom={};render()};
-  save.onclick=()=>{
-    try{localStorage.setItem(key,JSON.stringify({parts:spec,tune,custom}));info.textContent='已保存在此浏览器'}
-    catch{info.textContent='浏览器不允许本地保存'}
+  save.onclick=async()=>{
+    const svg=portrait.querySelector('svg');
+    if(!svg)return;
+    save.disabled=true;
+    try{
+      const clone=svg.cloneNode(true);
+      clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+      clone.setAttribute('width','1024');
+      clone.setAttribute('height','1024');
+      const svgUrl=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'}));
+      const image=new Image();
+      try{
+        await new Promise((resolve,reject)=>{
+          image.onload=resolve;
+          image.onerror=()=>reject(Error('svg load failed'));
+          image.src=svgUrl;
+        });
+      }finally{URL.revokeObjectURL(svgUrl)}
+      const canvas=document.createElement('canvas');
+      canvas.width=1024;canvas.height=1024;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+      if(!blob)throw Error('png encode failed');
+      const now=new Date(),pad=n=>String(n).padStart(2,'0');
+      const name='face-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+'.png';
+      const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),10000);
+      try{localStorage.setItem(key,JSON.stringify({parts:spec,tune,custom}))}catch{}
+      info.textContent='已保存图片到本机';
+    }catch{
+      info.textContent='图片保存失败，请重试';
+    }finally{
+      save.disabled=false;
+    }
   };
   render();
   }
