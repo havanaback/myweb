@@ -87,9 +87,6 @@ function makeGlowTexture() {
 
 const DEFORM_PARS = /* glsl */`
 uniform vec3 uScale;
-uniform vec3 uGrabPos;
-uniform vec3 uGrabDelta;
-uniform float uGrabRad;
 uniform vec4 uDentA;
 uniform vec3 uDentADelta;
 uniform vec4 uDentB;
@@ -98,13 +95,11 @@ uniform float uWobbleAmp;
 uniform float uPhase;
 
 vec3 gummyDeform(vec3 p) {
-  vec3 dg = p - uGrabPos;
-  float wg = exp(-dot(dg, dg) / max(0.02, 2.0 * uGrabRad * uGrabRad));
   vec3 da = p - uDentA.xyz;
   float wa = exp(-dot(da, da) / max(0.02, 2.0 * uDentA.w * uDentA.w));
   vec3 db = p - uDentB.xyz;
   float wb = exp(-dot(db, db) / max(0.02, 2.0 * uDentB.w * uDentB.w));
-  vec3 q = p + uGrabDelta * wg + uDentADelta * wa + uDentBDelta * wb;
+  vec3 q = p + uDentADelta * wa + uDentBDelta * wb;
   q *= uScale;
   float sway = sin(p.y * 3.2 + uPhase) * uWobbleAmp;
   q.x += sway * 0.16;
@@ -118,8 +113,6 @@ export function mountGummy(stage) {
   stage.dataset.gummyMounted = '1';
 
   const root = stage.closest('#gummy') || stage.parentElement;
-  const slider = root.querySelector('.gummy-wobble input[type="range"]');
-  const output = root.querySelector('.gummy-wobble output');
   const pourBtn = root.querySelector('.gummy-pour');
 
   let renderer;
@@ -225,9 +218,6 @@ vThickness = aThickness / minScale;`);
   for (let i = 0; i < POOL_SIZE; i++) {
     const uniforms = {
       uScale: { value: new T.Vector3(1, 1, 1) },
-      uGrabPos: { value: new T.Vector3(0, 0.3, 0) },
-      uGrabDelta: { value: new T.Vector3() },
-      uGrabRad: { value: 0.3 },
       uDentA: { value: new T.Vector4(0, 0.3, 0, 0.34) },
       uDentADelta: { value: new T.Vector3() },
       uDentB: { value: new T.Vector4(0, -0.2, 0, 0.34) },
@@ -274,9 +264,6 @@ vThickness = aThickness / minScale;`);
       scaleVY: 0,
       grabLocal: new T.Vector3(),
       grabTargetW: new T.Vector3(),
-      grabDelta: new T.Vector3(),
-      grabDeltaVel: new T.Vector3(),
-      grabTargetLocal: new T.Vector3(),
       grabRad: 0.28,
       dentPos: [new T.Vector3(0, -0.4, 0), new T.Vector3(0, 0.3, 0)],
       dentDelta: [new T.Vector3(), new T.Vector3()],
@@ -309,7 +296,7 @@ vThickness = aThickness / minScale;`);
     const distV = (aspect < 1 ? 3.55 : 3.3) / halfTan;
     const dist = Math.max(distH, distV);
     const elev = (aspect < 1 ? 24 : 15) * Math.PI / 180;
-    camTarget.set(aspect < 1 ? 0 : .95, aspect < 1 ? 0 : .86, .05);
+    camTarget.set(0, .66, .05);
     camera.position.set(0, camTarget.y + Math.sin(elev) * dist, camTarget.z + Math.cos(elev) * dist);
     camera.lookAt(camTarget);
     // Keep COM well inside visible bounds so limbs/ears never clip at screen edges
@@ -345,7 +332,7 @@ vThickness = aThickness / minScale;`);
     b.quat.setFromEuler(new T.Euler(rand(-1.2, 1.2), rand(0, Math.PI * 2), rand(-1.2, 1.2)));
     b.angVel.set(rand(-4, 4), rand(-3, 3), rand(-4, 4));
     b.scaleY = 1.08; b.scaleVY = 0;
-    b.grabDelta.set(0, 0, 0); b.grabDeltaVel.set(0, 0, 0); b.grabTargetLocal.set(0, 0, 0);
+
     for (let s = 0; s < 2; s++) {
       b.dentDelta[s].set(0, 0, 0); b.dentVel[s].set(0, 0, 0); b.dentTarget[s].set(0, 0, 0);
     }
@@ -389,7 +376,7 @@ vThickness = aThickness / minScale;`);
   const raycaster = new T.Raycaster();
   const ndc = new T.Vector2();
   const tmpV = new T.Vector3(), tmpV2 = new T.Vector3(), tmpQ = new T.Quaternion(), tmpScale = new T.Vector3();
-  let wobbleSetting = Number(slider?.value ?? 50) / 100;
+  const wobbleSetting = 0.5;
   let dirty = true;
   let inView = true;
   let rafId = 0, lastTime = 0, debugPaused = false;
@@ -472,7 +459,6 @@ vThickness = aThickness / minScale;`);
     grab.plane.setFromNormalAndCoplanarPoint(tmpV, anchorW);
     grab.targetW.copy(anchorW);
     grab.history = [{ t: performance.now(), x: anchorW.x, y: anchorW.y, z: anchorW.z }];
-    grab.bear.uniforms.uGrabPos.value.copy(hit.local);
     grab.bear.grabLocal.copy(hit.local);
     grab.bear.grabRad = hit.part === 'ear' ? 0.23 : 0.3;
     grab.bear.restTime = 0;
@@ -534,8 +520,6 @@ vThickness = aThickness / minScale;`);
       b.angVel.x += THREE_CLAMP(-vz * 0.35, -5, 5);
       b.angVel.z += THREE_CLAMP(vx * 0.35, -5, 5);
     }
-    // Spring local stretch target back to 0 -> elastic rebound
-    b.grabTargetLocal.set(0, 0, 0);
     b.restTime = 0;
     b.moving = true;
     grab.bear = null;
@@ -555,37 +539,10 @@ vThickness = aThickness / minScale;`);
   canvas.addEventListener('lostpointercapture', releaseGrab);
   window.addEventListener('blur', () => releaseGrab());
 
-  slider?.addEventListener('input', () => {
-    wobbleSetting = Number(slider.value) / 100;
-    if (output) output.textContent = slider.value;
-    // Immediate tactile preview of the chosen wobble level
-    for (const b of bears) {
-      if (!b.active) continue;
-      b.wobbleEnergy = Math.min(2.2, Math.max(b.wobbleEnergy, 0.2 + wobbleSetting * 1.1));
-      b.scaleVY += (Math.random() - 0.5) * (2 + wobbleSetting * 5);
-      b.angVel.z += (Math.random() - 0.5) * wobbleSetting * 4;
-      b.restTime = 0;
-    }
-    wake();
-  });
-  const [stretch,hits]=root.querySelectorAll('.stats b');
-  const choices=root.querySelector('.flavors');
-  let selected=0,count=0;
-  ['Cherry','Orange','Lemon','Apple','Pineapple'].forEach((name,i)=>{
-    const button=document.createElement('button');
-    button.type='button';
-    button.title=name;
-    button.setAttribute('aria-label',name);
-    button.style.setProperty('--tone',['#d3202f','#f0851b','#f4cf1e','#5cb83a','#efe6c4'][i]);
-    button.setAttribute('aria-pressed',String(!i));
-    button.onclick=()=>{
-      selected=i;
-      root.querySelector('#taste').textContent=name;
-      for(const item of choices.children)item.setAttribute('aria-pressed',String(item===button));
-    };
-    choices.append(button);
-  });
-  pourBtn.onclick=()=>pour(5,Array(5).fill(FLAVORS[selected]));
+  pourBtn.onclick = () => {
+    const batch = Array.from({length:5}, () => FLAVORS[Math.floor(Math.random()*FLAVORS.length)]);
+    pour(batch.length, batch);
+  };
 
   // Context-loss safety: show prompt instead of a dead canvas, recover cleanly
   canvas.addEventListener('webglcontextlost', e => {
@@ -682,9 +639,7 @@ vThickness = aThickness / minScale;`);
         if (fLen > 260) { fx = fx / fLen * 260; fy = fy / fLen * 260; fz = fz / fLen * 260; }
         impulse(b, fx * dt, fy * dt, fz * dt, rA.x, rA.y, rA.z);
         b.angVel.multiplyScalar(Math.exp(-3.5 * dt));
-        invQ.copy(b.quat).invert();
-        b.grabTargetLocal.set(b.grabTargetW.x - awx, b.grabTargetW.y - awy, b.grabTargetW.z - awz).applyQuaternion(invQ).multiplyScalar(0.85);
-        if (b.grabTargetLocal.length() > 0.78) b.grabTargetLocal.setLength(0.78);
+
         b.moving = true;
         b.restTime = 0;
       }
@@ -719,7 +674,6 @@ vThickness = aThickness / minScale;`);
               const jn = -(1 + e) * vpy / k;
               impulse(b, 0, jn, 0, rx, ry, rz);
               if (pass === 0 && -vpy > 1.8) {
-                if(performance.now()-(b.lastHit||0)>160){b.lastHit=performance.now();hits.textContent=++count;}
                 b.scaleVY -= Math.min(9, -vpy * 1.5);
                 b.wobbleEnergy = Math.min(2.2, b.wobbleEnergy + Math.min(1.4, -vpy * 0.1));
               }
@@ -909,8 +863,6 @@ vThickness = aThickness / minScale;`);
     // Update springs for squash & local deformation (spring params driven by 晃动程度)
     const w = wobbleSetting;
     const kScale = 290 - w * 130, cScale = 17 - w * 11.5;
-    const kGrab = grab.bear ? 320 : 175 - w * 55;
-    const cGrab = grab.bear ? 26 : 11.5 - w * 6.5;
     const kDent = 210 - w * 85, cDent = 14 - w * 8.5;
 
     let anyMoving = grab.bear !== null;
@@ -922,21 +874,13 @@ vThickness = aThickness / minScale;`);
       const targetScaleY = 1 - Math.min(0.26, b.topLoad * 0.65);
       b.scaleVY += ((targetScaleY - b.scaleY) * kScale - b.scaleVY * cScale) * dt;
       b.scaleY += b.scaleVY * dt;
-      b.scaleY = Math.max(0.46, Math.min(1.85, b.scaleY));
+      b.scaleY = Math.max(0.46, Math.min(grab.bear === b ? 1 : 1.85, b.scaleY));
       if (Math.abs(b.scaleY - targetScaleY) < 0.0012 && Math.abs(b.scaleVY) < 0.01) { b.scaleY = targetScaleY; b.scaleVY = 0; }
       if (b.touching && grab.bear !== b) b.angVel.multiplyScalar(Math.exp(-2.5 * dt));
       if (b.scaleY < 0.4 && b.scaleVY < 0) b.scaleVY *= -0.3;
       const sXZ = 1 / Math.sqrt(b.scaleY);
       b.uniforms.uScale.value.set(sXZ, b.scaleY, sXZ);
 
-      // Finger pull spring
-      b.grabDeltaVel.addScaledVector(tmpV.copy(b.grabTargetLocal).sub(b.grabDelta), kGrab * dt);
-      b.grabDeltaVel.multiplyScalar(Math.exp(-cGrab * dt));
-      b.grabDelta.addScaledVector(b.grabDeltaVel, dt);
-      if (grab.bear !== b && b.grabDelta.lengthSq() < 1e-6 && b.grabDeltaVel.lengthSq() < 1e-4) {
-        b.grabDelta.set(0, 0, 0); b.grabDeltaVel.set(0, 0, 0);
-      }
-      b.uniforms.uGrabDelta.value.copy(b.grabDelta);
 
       // Collision dent springs (spring back with overshoot once pressure stops)
       for (let s = 0; s < 2; s++) {
@@ -961,15 +905,13 @@ vThickness = aThickness / minScale;`);
       const speed = b.vel.length(), spin = b.angVel.length();
       const dEnt = Math.hypot(b.dentTarget[0].x - b.dentDelta[0].x, b.dentTarget[0].y - b.dentDelta[0].y, b.dentTarget[0].z - b.dentDelta[0].z) +
         Math.hypot(b.dentTarget[1].x - b.dentDelta[1].x, b.dentTarget[1].y - b.dentDelta[1].y, b.dentTarget[1].z - b.dentDelta[1].z);
-      const gErr = grab.bear === b ? b.grabDelta.length() : b.grabDelta.length();
-      const deformEnergy = Math.abs(b.scaleY - targetScaleY) + Math.abs(b.scaleVY) * 0.25 + gErr + dEnt + b.wobbleEnergy;
+      const deformEnergy = Math.abs(b.scaleY - targetScaleY) + Math.abs(b.scaleVY) * 0.25 + dEnt + b.wobbleEnergy;
       if (b.touching && speed < 0.14 && spin < 0.35) {
         b.restTime += dt;
         if (b.restTime > 0.4) { b.vel.multiplyScalar(Math.exp(-8 * dt)); b.angVel.multiplyScalar(Math.exp(-8 * dt)); }
         if (b.restTime > 1.1 && deformEnergy < 0.02 && grab.bear !== b) {
           b.vel.set(0, 0, 0); b.angVel.set(0, 0, 0);
           b.scaleY = targetScaleY; b.scaleVY = 0;
-          b.grabDelta.set(0, 0, 0); b.grabDeltaVel.set(0, 0, 0);
           b.wobbleEnergy = 0; b.uniforms.uWobbleAmp.value = 0;
           b.asleep = true;
           anyMoving = true; // render final snapped pose once
@@ -1050,8 +992,6 @@ vThickness = aThickness / minScale;`);
       }
     }
     const moving = stepFrame(dt);
-    const amount=Math.round(100+Math.max(...bears.map(b=>b.active?b.grabDelta.length():0))*70)+'%';
-    if(stretch.textContent!==amount)stretch.textContent=amount;
     if (dirty || moving) {
       renderer.render(scene, camera);
       dirty = false;
@@ -1083,7 +1023,7 @@ vThickness = aThickness / minScale;`);
         grabPart: grab.bear ? grab.part : null,
         grabId: grab.bear ? grab.bear.id : -1,
         grabLocal: grab.bear ? grab.bear.grabLocal.toArray() : null,
-        grabDeltaLen: grab.bear ? grab.bear.grabDelta.length() : 0,
+        grabDeltaLen: 0,
         wobbleSetting,
         canvasW: canvas.width,
         canvasH: canvas.height,
@@ -1094,7 +1034,7 @@ vThickness = aThickness / minScale;`);
           upY: Math.abs(2 * (b.quat.x * b.quat.z + b.quat.w * b.quat.y)),
           scale: [b.uniforms.uScale.value.x, b.uniforms.uScale.value.y, b.uniforms.uScale.value.z],
           dent: Math.max(b.dentDelta[0].length(), b.dentDelta[1].length()),
-          grabDelta: b.grabDelta.length(),
+          grabDelta: 0,
           wobbleAmp: b.uniforms.uWobbleAmp.value
         }))
       }),
