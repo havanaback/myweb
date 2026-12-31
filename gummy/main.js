@@ -9,7 +9,7 @@ const FLAVORS = [
   { id: 'orange', name: '蜜橘橙', att: '#ff7d0a', dist: 0.25, glow: '#ff8f2b', ior: 1.46 },
   { id: 'yellow', name: '柠檬黄', att: '#ffd800', dist: 0.38, glow: '#ffe45c', ior: 1.46 },
   { id: 'green', name: '青苹果绿', att: '#00cc36', dist: 0.205, glow: '#3ce063', ior: 1.46 },
-  { id: 'clear', name: '冰透明', att: '#dcf5ff', dist: 0.85, glow: '#c9ecff', ior: 1.54 }
+  { id: 'clear', name: '冰透明', att: '#ffe4a5', dist: 0.85, glow: '#ffda89', ior: 1.54 }
 ];
 
 const POOL_SIZE = 22;
@@ -308,8 +308,8 @@ vThickness = aThickness / minScale;`);
     const distH = targetHalfW / (halfTan * aspect);
     const distV = (aspect < 1 ? 3.55 : 3.3) / halfTan;
     const dist = Math.max(distH, distV);
-    const elev = (aspect < 1 ? 46 : 43) * Math.PI / 180;
-    camTarget.set(0, 0.4, 0.05);
+    const elev = (aspect < 1 ? 24 : 15) * Math.PI / 180;
+    camTarget.set(aspect < 1 ? 0 : .95, aspect < 1 ? 0 : .86, .05);
     camera.position.set(0, camTarget.y + Math.sin(elev) * dist, camTarget.z + Math.cos(elev) * dist);
     camera.lookAt(camTarget);
     // Keep COM well inside visible bounds so limbs/ears never clip at screen edges
@@ -557,7 +557,7 @@ vThickness = aThickness / minScale;`);
 
   slider?.addEventListener('input', () => {
     wobbleSetting = Number(slider.value) / 100;
-    if (output) output.textContent = `${slider.value}%`;
+    if (output) output.textContent = slider.value;
     // Immediate tactile preview of the chosen wobble level
     for (const b of bears) {
       if (!b.active) continue;
@@ -568,14 +568,24 @@ vThickness = aThickness / minScale;`);
     }
     wake();
   });
-  pourBtn?.addEventListener('click', () => {
-    const set = [0, 1, 2, 3, 4, Math.floor(Math.random() * 5)];
-    for (let i = set.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [set[i], set[j]] = [set[j], set[i]];
-    }
-    pour(6, set.map(i => FLAVORS[i]));
+  const [stretch,hits]=root.querySelectorAll('.stats b');
+  const choices=root.querySelector('.flavors');
+  let selected=0,count=0;
+  ['Cherry','Orange','Lemon','Apple','Pineapple'].forEach((name,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.title=name;
+    button.setAttribute('aria-label',name);
+    button.style.setProperty('--tone',['#d3202f','#f0851b','#f4cf1e','#5cb83a','#efe6c4'][i]);
+    button.setAttribute('aria-pressed',String(!i));
+    button.onclick=()=>{
+      selected=i;
+      root.querySelector('#taste').textContent=name;
+      for(const item of choices.children)item.setAttribute('aria-pressed',String(item===button));
+    };
+    choices.append(button);
   });
+  pourBtn.onclick=()=>pour(5,Array(5).fill(FLAVORS[selected]));
 
   // Context-loss safety: show prompt instead of a dead canvas, recover cleanly
   canvas.addEventListener('webglcontextlost', e => {
@@ -709,6 +719,7 @@ vThickness = aThickness / minScale;`);
               const jn = -(1 + e) * vpy / k;
               impulse(b, 0, jn, 0, rx, ry, rz);
               if (pass === 0 && -vpy > 1.8) {
+                if(performance.now()-(b.lastHit||0)>160){b.lastHit=performance.now();hits.textContent=++count;}
                 b.scaleVY -= Math.min(9, -vpy * 1.5);
                 b.wobbleEnergy = Math.min(2.2, b.wobbleEnergy + Math.min(1.4, -vpy * 0.1));
               }
@@ -1014,25 +1025,33 @@ vThickness = aThickness / minScale;`);
     return anyMoving;
   }
 
-  // Initial pour: red, orange, yellow, green and clear (two of each)
-  const initialFlavors = [];
-  for (let r = 0; r < 2; r++) for (const f of FLAVORS) initialFlavors.push(f);
-  // Shuffle so flavors pour in a mixed candy stream
-  for (let i = initialFlavors.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [initialFlavors[i], initialFlavors[j]] = [initialFlavors[j], initialFlavors[i]];
-  }
-  pour(initialFlavors.length, initialFlavors);
+  pour(5,FLAVORS);
+  bears.slice(0,5).forEach((b,i)=>{
+    b.pos.set((i-2)*.99,.76,i%2?.32:-.27);
+    b.vel.set(0,0,0);b.angVel.set(0,0,0);b.quat.identity();
+  });
   renderer.render(scene, camera);
   dirty = false;
 
+  const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  let nextHop=0, idleTime=0;
   function tick(now) {
     rafId = 0;
     if (!inView || document.hidden || debugPaused) { lastTime = 0; if (!debugPaused) return; }
     if (debugPaused) { rafId = requestAnimationFrame(tick); return; }
     const dt = lastTime ? Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000)) : 1 / 60;
     lastTime = now;
+    if(!reduceMotion.matches && !grab.bear && (idleTime+=dt)>1.55){
+      idleTime=0;
+      const grounded=bears.filter(b=>b.active && b.pos.y<.8 && Math.abs(b.vel.y)<.15);
+      if(grounded.length){
+        const bear=grounded[nextHop++%grounded.length];
+        bear.restTime=0;bear.asleep=false;bear.vel.y=3.5;bear.scaleVY=-2;
+      }
+    }
     const moving = stepFrame(dt);
+    const amount=Math.round(100+Math.max(...bears.map(b=>b.active?b.grabDelta.length():0))*70)+'%';
+    if(stretch.textContent!==amount)stretch.textContent=amount;
     if (dirty || moving) {
       renderer.render(scene, camera);
       dirty = false;

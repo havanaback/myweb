@@ -4,7 +4,7 @@
     chunk: new URL('three-shared.js', base).href,
     island: new URL('island.js', base).href,
     jelly: new URL('jelly.js', base).href,
-    gummy: new URL('gummy.js', base).href
+    gummy: new URL('gummy.js?v=2', base).href
   };
   let warmed = false;
   const pending = new Map();

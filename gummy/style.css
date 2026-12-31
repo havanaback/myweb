@@ -1,15 +1,3 @@
-#gummy {
-  width: min(94%, 960px);
-  margin: 18px auto 56px;
-  padding: 24px 0 0;
-  text-align: center;
-}
-#gummy h2.chapter { margin-bottom: 10px; }
-#gummy .gummy-intro {
-  margin: 0 0 18px;
-  font: 14px/1.6 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  opacity: .7;
-}
 #gummy .gummy-stage {
   position: relative;
   width: 100%;
@@ -99,90 +87,44 @@
   box-shadow: 0 2px 6px rgba(230, 59, 46, .28);
 }
 #gummy .gummy-retry:hover { background: #cf2d21; }
-#gummy .gummy-hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 10px;
-  z-index: 2;
-  pointer-events: none;
-  font: 12px/1.4 system-ui, sans-serif;
-  color: rgba(40, 40, 45, .52);
-  opacity: 0;
-  transition: opacity .4s ease .2s;
+#gummy{width:min(96%,1380px);margin:70px auto;color:#151515;font:14px Arial,sans-serif;container-type:inline-size}
+#gummy .gummy-stage{height:clamp(595px,62cqw,860px)}
+#gummy .candy-title,#gummy .gesture{position:absolute;z-index:1;pointer-events:none;left:4.2%;top:5%;text-align:left}
+#gummy h2{font:italic 400 10.6cqw/.84 Georgia,"Times New Roman",serif;margin:0;letter-spacing:-.035em}
+#gummy h2:before{display:none}
+#gummy em{margin-left:.46em}
+#gummy p{font:14px/1.5 Arial,sans-serif;color:#797570;margin:17px 0;max-width:225px}
+#gummy .gesture{top:auto;bottom:5%;color:#797570;letter-spacing:.04em;font-size:12px}
+.candy-card{position:absolute;z-index:2;right:3.4%;bottom:5%;box-sizing:border-box;width:262px;padding:22px;background:#ffffffd9;backdrop-filter:blur(18px);border:1px solid #15151519;border-radius:20px;box-shadow:0 24px 45px -34px #0005;text-align:left}
+.candy-card .cap{font:10px Arial,sans-serif;text-transform:uppercase;color:#797570;letter-spacing:.18em}
+.candy-card .flavors,.stats{display:flex;justify-content:space-between;margin:13px 0 9px}
+.flavors button{width:30px;height:30px;padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 33% 27%,white 4%,transparent 28%),var(--tone);box-shadow:inset 0 -6px 9px #0003;cursor:pointer}
+.flavors [aria-pressed=true]{outline:1px solid #111;outline-offset:3px}
+.flavors button:hover{transform:translateY(-2px)}
+#taste{font:italic 22px Georgia,serif}
+.gummy-wobble{display:block;margin:20px 0 12px}
+.gummy-wobble output{float:right}
+.gummy-wobble input{display:block;width:100%;margin:10px 0;accent-color:#171717}
+.stats{border-top:1px solid #15151519;padding-top:15px;margin-bottom:17px}
+.stats div{width:48%}
+.stats b{display:block;font:32px Georgia,serif;color:#151515;letter-spacing:0}
+.gummy-pour{background:#151515;color:white;border:0;border-radius:25px;width:100%;height:43px;font:14px Arial;cursor:pointer}
+.gummy-pour:active{transform:scale(.97)}
+@container (max-width:760px){
+ #gummy .gummy-stage{height:680px}
+ #gummy h2{font-size:59px}
+ #gummy .candy-title{top:22px}
+ #gummy p{font-size:12px;margin-top:10px}
+ #gummy .gesture{display:none}
+ .candy-card{bottom:12px;left:50%;transform:translateX(-50%);width:min(94%,410px);padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ .flavors button{width:22px;height:22px}
+ .candy-card .flavors{grid-column:1;grid-row:2;margin:0}
+ #taste{grid-area:1/2;font-size:16px}
+ .gummy-wobble{grid-area:2/2;margin:0}
+ .stats{grid-column:1/-1;margin:0;padding-top:8px}
+ .stats b{font-size:23px}
+ .gummy-pour{grid-column:1/-1;height:36px}
 }
-#gummy .gummy-stage.is-ready .gummy-hint { opacity: 1; }
-#gummy .gummy-stage.load-failed .gummy-hint { opacity: 0; }
-#gummy .gummy-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 14px 20px;
-  margin-top: 18px;
-  font: 14px/1.4 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
-  color: var(--text, #24252a);
-}
-#gummy .gummy-wobble {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  background: rgba(127, 127, 127, .09);
-}
-#gummy .gummy-wobble input[type="range"] {
-  width: clamp(110px, 22vw, 170px);
-  accent-color: #e63b2e;
-  cursor: pointer;
-  margin: 0;
-}
-#gummy .gummy-wobble output {
-  min-width: 3em;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  font-size: 13px;
-  opacity: .8;
-}
-#gummy .gummy-pour {
-  border: 0;
-  border-radius: 999px;
-  padding: 12px 24px;
-  background: #e63b2e;
-  color: #fff;
-  font: 600 15px/1 system-ui, -apple-system, "PingFang SC", sans-serif;
-  letter-spacing: .03em;
-  cursor: pointer;
-  box-shadow: 0 4px 0 #b8261a, 0 10px 22px -12px rgba(230, 59, 46, .6);
-  transition: transform .12s ease, box-shadow .12s ease, background .15s ease;
-}
-#gummy .gummy-pour:hover { background: #ef493b; }
-#gummy .gummy-pour:active {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 #b8261a, 0 4px 10px -8px rgba(230, 59, 46, .5);
-}
-#gummy .gummy-flavors {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px 16px;
-  margin-top: 12px;
-  font: 12px/1.5 system-ui, sans-serif;
-  color: var(--muted, #777);
-}
-#gummy .gummy-flavors span { display: inline-flex; align-items: center; gap: 5px; }
-#gummy .gummy-flavors i {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--c);
-  box-shadow: inset -2px -2px 3px rgba(0, 0, 0, .18), inset 2px 2px 3px rgba(255, 255, 255, .6);
-}
-@keyframes gummy-spin { to { transform: rotate(360deg); } }
-
-@media (max-width: 640px) {
-  #gummy { margin-top: 6px; margin-bottom: 40px; padding-top: 16px; }
-  #gummy .gummy-stage { height: min(120vw, 460px); border-radius: 20px; }
-  #gummy .gummy-hint { font-size: 11px; bottom: 8px; padding: 0 10px; }
-  #gummy .gummy-controls { gap: 12px; margin-top: 14px; }
+@container (min-width:761px) and (max-width:990px){
+ .candy-card{transform:scale(.78);transform-origin:bottom right;right:1.5%;bottom:2%}
 }

@@ -39,7 +39,7 @@
 <link rel="stylesheet" href="jelly/style.css">
 <script defer src="cat/GitHubCatEngine.js"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>mountGitHubCat(document.querySelector('.repo-star')))</script>
-<link rel="stylesheet" href="island/style.css?v=3d1"><link rel="stylesheet" href="gummy/style.css?v=1"><script defer src="island/clock.js"></script><script defer src="3d-loader.js?v=gummy1"></script></head>
+<link rel="stylesheet" href="island/style.css?v=3d1"><link rel="stylesheet" href="gummy/style.css?v=2"><script defer src="island/clock.js"></script><script defer src="3d-loader.js?v=gummy2"></script></head>
 <body>
 <button id="entrance" type="button" aria-label="跳过推门开场" hidden></button>
 <script>
@@ -307,18 +307,17 @@ if(!location.hash&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&scro
 <div class="face-grid"><div><div id="portrait" class="portrait"></div><div class="face-actions"><button>随机</button><button>重置</button><button>保存到本机</button></div><output></output></div>
 <div><div class="face-tabs"></div><div class="face-options"></div></div></div></section>
 <section id="gummy" aria-label="软糖小熊玩具">
-<h2 class="chapter">软糖小熊</h2>
-<p class="gummy-intro">白色桌面上的透射软糖 · 抓住熊耳、脑袋或四肢拉长、压扁、抛出，松手回弹</p>
 <div class="gummy-stage">
 <div class="gummy-loading" role="status" aria-live="polite"><div class="gummy-loading-card"><span class="gummy-status">正在准备软糖 3D…</span><button type="button" class="gummy-retry" hidden>重试</button></div></div>
-<div class="gummy-hint" aria-hidden="true">抓耳朵或四肢拖拽拉长 · 往下按扁 · 甩动后松手抛出</div>
+<div class="candy-title"><h2>Gummy<br><em>Bears.</em></h2><p>Soft-body candy you can grab, stretch, squash and throw.</p></div>
+<div class="candy-card">
+<div class="cap">Flavors</div><div class="flavors"></div><div id="taste">Cherry</div>
+<label class="gummy-wobble cap">Wobble <output>50</output><input type="range" min="0" max="100" value="50"></label>
+<div class="stats"><div class="cap">Stretch<b>100%</b></div><div class="cap">Bounces<b>0</b></div></div>
+<button type="button" class="gummy-pour">Pour more bears</button>
 </div>
-<div class="gummy-controls">
-<label class="gummy-wobble"><span>晃动程度</span><input type="range" min="0" max="100" value="50" aria-label="晃动程度"><output>50%</output></label>
-<button type="button" class="gummy-pour">再倒一把</button>
-</div>
-<div class="gummy-flavors" aria-hidden="true"><span><i style="--c:#ff2a35"></i>草莓红</span><span><i style="--c:#ff8a1e"></i>蜜橘橙</span><span><i style="--c:#ffd019"></i>柠檬黄</span><span><i style="--c:#22d34b"></i>青苹果绿</span><span><i style="--c:#dff6ff"></i>冰透明</span></div>
-</section>
+<div class="gesture">Grab · pull · squash · throw</div>
+</div></section>
 </section>
 </div>
 <section id="dream"><h2 class="chapter">梦想的生活</h2>
