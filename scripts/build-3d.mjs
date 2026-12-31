@@ -11,7 +11,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 await build({
   entryPoints: {
     island: path.join(root, 'island/main.js'),
-    jelly: path.join(root, 'jelly/main.js')
+    jelly: path.join(root, 'jelly/main.js'),
+    gummy: path.join(root, 'gummy/main.js')
   },
   bundle: true,
   outdir: path.join(root, 'assets/3d'),
@@ -25,4 +26,4 @@ await build({
   legalComments: 'eof'
 });
 
-console.log('Built assets/3d/{three-shared,island,jelly}.js');
+console.log('Built assets/3d/{three-shared,island,jelly,gummy}.js');
