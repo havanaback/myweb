@@ -451,12 +451,10 @@ vThickness = aThickness / minScale;`);
     grab.downX = e.clientX; grab.downY = e.clientY;
     grab.downTime = performance.now();
     const anchorW = hit.local.clone().applyQuaternion(hit.b.quat).add(hit.b.pos);
-    // Vertical drag plane facing camera horizontally: dragging up lifts bear straight up (no backward Z drift)
-    camera.getWorldDirection(tmpV);
-    tmpV.y = 0;
-    if (tmpV.lengthSq() < 1e-6) tmpV.set(0, 0, -1);
-    tmpV.normalize();
-    grab.plane.setFromNormalAndCoplanarPoint(tmpV, anchorW);
+    // Measure pointer motion at the original depth, preserving the pick offset.
+    grab.plane.setFromNormalAndCoplanarPoint(tmpV.set(0,0,1), anchorW);
+    grab.origin = hit.b.pos.clone();
+    grab.start = raycaster.ray.intersectPlane(grab.plane, new T.Vector3());
     grab.targetW.copy(anchorW);
     hit.b.grabTargetW.copy(anchorW);
     grab.history = [{ t: performance.now(), x: anchorW.x, y: anchorW.y, z: anchorW.z }];
@@ -475,19 +473,18 @@ vThickness = aThickness / minScale;`);
     updateRay(e.clientX, e.clientY);
     const p = raycaster.ray.intersectPlane(grab.plane, tmpV2);
     if (p) {
-      const anchorW = tmpV.copy(grab.bear.grabLocal).applyQuaternion(grab.bear.quat).add(grab.bear.pos);
-      grab.targetW.copy(p);
-      // Keep target within sane reach so a stray jump never launches a bear to infinity
-      if (grab.targetW.distanceTo(anchorW) > 6.5) {
-        grab.targetW.sub(anchorW).setLength(6.5).add(anchorW);
-      }
-      // Stop applying leverage when the pointer leaves the playable area.
+      // Slide across the table first. Only lift beyond its far edge.
+      const dy = p.y - grab.start.y;
+      const slope = Math.max(.16, raycaster.ray.direction.y / raycaster.ray.direction.z);
+      const target = grab.targetW.copy(grab.origin);
+      target.z = T.MathUtils.clamp(grab.origin.z - dy / slope, -arenaZ, arenaZ);
+      const dz = target.z - grab.origin.z;
+      target.x = T.MathUtils.clamp(grab.origin.x + p.x - grab.start.x +
+        dz * raycaster.ray.direction.x / raycaster.ray.direction.z, -arenaX, arenaX);
+      target.y += Math.max(0, dy + dz * slope);
       const offset = tmpV.copy(grab.bear.grabLocal).applyQuaternion(grab.bear.quat);
-      const target = grab.bear.grabTargetW.copy(grab.targetW).sub(offset);
-      target.x = T.MathUtils.clamp(target.x, -arenaX, arenaX);
-      target.y = Math.max(.32, target.y);
-      target.add(offset);
-      grab.history.push({ t: performance.now(), x: p.x, y: p.y, z: p.z });
+      grab.bear.grabTargetW.copy(target).add(offset);
+      grab.history.push({ t: performance.now(), x: target.x, y: target.y, z: target.z });
       if (grab.history.length > 12) grab.history.shift();
       grab.bear.restTime = 0;
       dirty = true;
