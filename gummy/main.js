@@ -458,6 +458,7 @@ vThickness = aThickness / minScale;`);
     tmpV.normalize();
     grab.plane.setFromNormalAndCoplanarPoint(tmpV, anchorW);
     grab.targetW.copy(anchorW);
+    hit.b.grabTargetW.copy(anchorW);
     grab.history = [{ t: performance.now(), x: anchorW.x, y: anchorW.y, z: anchorW.z }];
     grab.bear.grabLocal.copy(hit.local);
     grab.bear.grabRad = hit.part === 'ear' ? 0.23 : 0.3;
@@ -480,7 +481,12 @@ vThickness = aThickness / minScale;`);
       if (grab.targetW.distanceTo(anchorW) > 6.5) {
         grab.targetW.sub(anchorW).setLength(6.5).add(anchorW);
       }
-      grab.bear.grabTargetW.copy(grab.targetW);
+      // Stop applying leverage when the pointer leaves the playable area.
+      const offset = tmpV.copy(grab.bear.grabLocal).applyQuaternion(grab.bear.quat);
+      const target = grab.bear.grabTargetW.copy(grab.targetW).sub(offset);
+      target.x = T.MathUtils.clamp(target.x, -arenaX, arenaX);
+      target.y = Math.max(.32, target.y);
+      target.add(offset);
       grab.history.push({ t: performance.now(), x: p.x, y: p.y, z: p.z });
       if (grab.history.length > 12) grab.history.shift();
       grab.bear.restTime = 0;
@@ -878,7 +884,7 @@ vThickness = aThickness / minScale;`);
       if (Math.abs(b.scaleY - targetScaleY) < 0.0012 && Math.abs(b.scaleVY) < 0.01) { b.scaleY = targetScaleY; b.scaleVY = 0; }
       if (b.touching && grab.bear !== b) b.angVel.multiplyScalar(Math.exp(-2.5 * dt));
       if (b.scaleY < 0.4 && b.scaleVY < 0) b.scaleVY *= -0.3;
-      const sXZ = 1 / Math.sqrt(b.scaleY);
+      const sXZ = Math.min(1.045, 1 / Math.sqrt(b.scaleY));
       b.uniforms.uScale.value.set(sXZ, b.scaleY, sXZ);
 
 
@@ -915,7 +921,7 @@ vThickness = aThickness / minScale;`);
           b.wobbleEnergy = 0; b.uniforms.uWobbleAmp.value = 0;
           b.asleep = true;
           anyMoving = true; // render final snapped pose once
-          const sxz2 = 1 / Math.sqrt(b.scaleY);
+          const sxz2 = Math.min(1.045, 1 / Math.sqrt(b.scaleY));
           b.uniforms.uScale.value.set(sxz2, b.scaleY, sxz2);
           for (let si = 0; si < 2; si++) {
             b.dentDelta[si].copy(b.dentTarget[si]); b.dentVel[si].set(0, 0, 0);
@@ -928,16 +934,11 @@ vThickness = aThickness / minScale;`);
       const activeNow = !(b.touching && b.restTime > 0.4 && speed < 0.14 && spin < 0.35) || deformEnergy > 0.02 || grab.bear === b;
       if (activeNow) anyMoving = true;
 
-      // Held bears move as one piece. Only table pressure can compress them.
+      // A held bear only translates and rotates, even at the table edges.
       if (grab.bear === b) {
-        const anchorY = b.pos.y + tmpV.copy(b.grabLocal).applyQuaternion(b.quat).y;
-        let lowest = Infinity;
-        for (let s = 0; s < PROXY_COUNT; s++) lowest = Math.min(lowest, b.sw[s * 3 + 1] - PROXIES[s].r);
-        const pressure = lowest < .06 ? Math.max(0, anchorY - b.grabTargetW.y - .12) : 0;
-        b.scaleY = 1 - Math.min(.24, pressure * .35);
+        b.scaleY = 1;
         b.scaleVY = 0;
-        const width = 1 / Math.sqrt(b.scaleY);
-        b.uniforms.uScale.value.set(width,b.scaleY,width);
+        b.uniforms.uScale.value.setScalar(1);
         b.uniforms.uWobbleAmp.value = 0;
         for (let j=0;j<2;j++) {
           b.dentDelta[j].setScalar(0);
