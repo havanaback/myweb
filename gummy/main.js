@@ -588,7 +588,7 @@ vThickness = aThickness / minScale;`);
 
   function addDent(b, localPos, localDir, amount, radius = 0.33) {
     if (b.restTime > 0.4 && grab.bear !== b) return;
-    if (amount < 0.003) return;
+    if (grab.bear === b || amount < 0.003) return;
     let slot = b.dentDelta[0].lengthSq() < b.dentDelta[1].lengthSq() ? 0 : 1;
     for (let s = 0; s < 2; s++) {
       if (b.dentPos[s].distanceToSquared(localPos) < 0.16 && (b.dentTouched[s] || b.dentDelta[s].lengthSq() > 0.001)) { slot = s; break; }
@@ -599,7 +599,7 @@ vThickness = aThickness / minScale;`);
     tmpV.copy(localDir).multiplyScalar(-amount); // localDir points outward from surface -> push inward
     if (amount > 0.035) {
       // Brief collision impact: kick dent spring inward once per frame so squash is clearly visible & springs back
-      if (!alreadyTouched) b.dentVel[slot].addScaledVector(tmpV, Math.min(2.2, amount * 22) / amount);
+      if (!alreadyTouched && b.dentDelta[slot].lengthSq() < .0004) b.dentVel[slot].addScaledVector(tmpV, 5).clampLength(0, .8);
       t.copy(tmpV);
     } else if (!alreadyTouched || tmpV.lengthSq() > t.lengthSq()) {
       t.copy(tmpV);
@@ -871,10 +871,10 @@ vThickness = aThickness / minScale;`);
 
       if (!(b.restTime > 0.4 && grab.bear !== b)) b.topLoad = b.loadAccum / steps;
       // Global vertical squash/stretch spring with volume preservation and load target
-      const targetScaleY = 1 - Math.min(0.26, b.topLoad * 0.65);
+      const targetScaleY = 1 - Math.min(0.20, b.topLoad * 0.65);
       b.scaleVY += ((targetScaleY - b.scaleY) * kScale - b.scaleVY * cScale) * dt;
       b.scaleY += b.scaleVY * dt;
-      b.scaleY = Math.max(0.46, Math.min(grab.bear === b ? 1 : 1.85, b.scaleY));
+      b.scaleY = Math.max(.76, Math.min(1.04, b.scaleY));
       if (Math.abs(b.scaleY - targetScaleY) < 0.0012 && Math.abs(b.scaleVY) < 0.01) { b.scaleY = targetScaleY; b.scaleVY = 0; }
       if (b.touching && grab.bear !== b) b.angVel.multiplyScalar(Math.exp(-2.5 * dt));
       if (b.scaleY < 0.4 && b.scaleVY < 0) b.scaleVY *= -0.3;
@@ -887,7 +887,7 @@ vThickness = aThickness / minScale;`);
         const del = b.dentDelta[s], vel = b.dentVel[s], tar = b.dentTarget[s];
         vel.addScaledVector(tmpV.copy(tar).sub(del), kDent * dt);
         vel.multiplyScalar(Math.exp(-cDent * dt));
-        del.addScaledVector(vel, dt);
+        del.addScaledVector(vel, dt).clampLength(0, .065);
         if (!b.dentTouched[s] && del.lengthSq() < 2e-6 && vel.lengthSq() < 4e-4) {
           del.set(0, 0, 0); vel.set(0, 0, 0);
         }
@@ -899,7 +899,7 @@ vThickness = aThickness / minScale;`);
       if (b.wobbleEnergy < 0.002) b.wobbleEnergy = 0;
       b.phase += dt * (11 + w * 5);
       b.uniforms.uPhase.value = b.phase;
-      b.uniforms.uWobbleAmp.value = b.wobbleEnergy * (0.12 + 1.45 * w);
+      b.uniforms.uWobbleAmp.value = Math.min(.52, b.wobbleEnergy * (0.12 + 1.45 * w));
 
       // Sleep damping: settled bears come to exact rest (no micro-shimmer)
       const speed = b.vel.length(), spin = b.angVel.length();
@@ -928,18 +928,22 @@ vThickness = aThickness / minScale;`);
       const activeNow = !(b.touching && b.restTime > 0.4 && speed < 0.14 && spin < 0.35) || deformEnergy > 0.02 || grab.bear === b;
       if (activeNow) anyMoving = true;
 
-      // Pressing a grabbed bear down against the table flattens it (springs back on release)
+      // Held bears move as one piece. Only table pressure can compress them.
       if (grab.bear === b) {
         const anchorY = b.pos.y + tmpV.copy(b.grabLocal).applyQuaternion(b.quat).y;
         let lowest = Infinity;
         for (let s = 0; s < PROXY_COUNT; s++) lowest = Math.min(lowest, b.sw[s * 3 + 1] - PROXIES[s].r);
-        const pressDepth = anchorY - b.grabTargetW.y;
-        if (pressDepth > 0.12 && lowest < 0.35) {
-          b.scaleVY -= Math.min(10, pressDepth * 9) * dt * 9;
-          b.wobbleEnergy = Math.min(2, b.wobbleEnergy + pressDepth * dt * 2);
-          tmpV.set(0, -1, 0).applyQuaternion(tmpQ.copy(b.quat).invert());
-          rA.set(0, 0.45, 0);
-          addDent(b, rA, tmpV, Math.min(0.16, pressDepth * 0.12), 0.4);
+        const pressure = lowest < .06 ? Math.max(0, anchorY - b.grabTargetW.y - .12) : 0;
+        b.scaleY = 1 - Math.min(.24, pressure * .35);
+        b.scaleVY = 0;
+        const width = 1 / Math.sqrt(b.scaleY);
+        b.uniforms.uScale.value.set(width,b.scaleY,width);
+        b.uniforms.uWobbleAmp.value = 0;
+        for (let j=0;j<2;j++) {
+          b.dentDelta[j].setScalar(0);
+          b.dentVel[j].setScalar(0);
+          b.dentTarget[j].setScalar(0);
+          b.uniforms[j?'uDentBDelta':'uDentADelta'].value.setScalar(0);
         }
       }
 
