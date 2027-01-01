@@ -75,6 +75,11 @@
 
 #desktop{overflow:clip;min-height:100svh;display:grid;align-items:center;background:var(--paper);padding-block:24px}
 #desktop .studio{margin:0 auto}
+.studio-ledge{position:relative;height:clamp(108px,13vw,143px);margin:0 3%;pointer-events:none;z-index:1}
+.studio-ledge canvas{image-rendering:auto;pointer-events:none;top:auto;bottom:-2px}
+.studio-ledge>div canvas{bottom:0}
+.studio-ledge + .mac-window{margin-top:0}
+@media(max-width:680px){.studio-ledge{margin-inline:7px}}
 [data-theme=dark] .studio{--workspace:#191919;--rail:#222}
 #desktop .mac-dock{display:flex;justify-content:center;margin:22px auto 6px;border:1px solid #ffffffed;position:relative;z-index:4;gap:17px;padding:14px 16px 19px;border-radius:29px}
 .mac-dock button:before{content:attr(data-name);position:absolute;bottom:calc(100% + 29px);left:50%;transform:translate(-50%,5px);padding:5px 13px 11px;background:#fffefcfa;color:#292d36;border-radius:16px;font:500 14px/1.4 system-ui;clip-path:polygon(0 0,100% 0,100% calc(100% - 6px),calc(50% + 6px) calc(100% - 6px),50% 100%,calc(50% - 6px) calc(100% - 6px),0 calc(100% - 6px));opacity:0;transition:opacity .15s,transform .16s;pointer-events:none;white-space:nowrap}

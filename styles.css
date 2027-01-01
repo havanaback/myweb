@@ -34,9 +34,7 @@ nav{display:flex;gap:14px;justify-content:center;margin:32px auto 16px}
 nav>*{border:1px solid #bec0be;background:var(--paper);border-radius:99px;font-size:15px;font-weight:600;padding:10px 24px;transition:transform .2s}
 nav a{background:#161716;color:white;border-color:#161716}
 nav>*:hover{transform:translateY(-3px)}
-#umbrella{border:none;background:none;font-size:13px;color:#575954;padding:8px}
 i{display:inline-block;width:8px;height:8px;background:#ef432b;margin-right:9px}
-#umbrella[aria-pressed=false] i{background:#4679d5}
 small{position:absolute;bottom:2%;font-size:12px;color:#686c71}
 .page{width:min(88%,940px);margin:auto}
 .page section{padding:56px 0}
@@ -82,7 +80,6 @@ summary:hover,#life a:hover{color:#bc331f}
 #education li::marker{color:var(--caption-ink,#393531);font-size:.8em}
 #education li+li{margin-top:9px}
 #education li span{white-space:nowrap}
-#umbrella:hover{color:#bc331f}
 @media(max-width:720px){
 #skills dl{display:block}
 #skills dd+dt{margin-top:20px}
@@ -352,7 +349,7 @@ html[data-theme=dark]{
   color:var(--text);
 }
 [data-theme=dark] :is(p,#skills dd,#education ul){color:var(--body)}
-[data-theme=dark] :is(#umbrella,small,.morph-hint,:is(#gallery,#demo-gallery) .signature span,.look-caption::before){color:var(--muted)}
+[data-theme=dark] :is(small,.morph-hint,:is(#gallery,#demo-gallery) .signature span,.look-caption::before){color:var(--muted)}
 [data-theme=dark] :is(time,b,summary,dt,#education li::marker){color:var(--link)}
 [data-theme=dark] :is(.page section,.morph-demo,:is(#retro,#demo-retro) .rc-column){border-color:var(--line)}
 [data-theme=dark] #ignite{background:#08090a;border-color:#60656e}
@@ -373,7 +370,7 @@ html[data-theme=dark]{
 [data-theme=dark] :is(#retro,#demo-retro) .rc-sign svg{stroke:var(--text)}
 [data-theme=dark] :is(#retro,#demo-retro) :is(.rc-word,.rc-feedback,.rc-social button){color:var(--body)}
 [data-theme=dark] :is(#retro,#demo-retro) .rc-connect{color:#222}
-[data-theme=dark] :is(:is(#retro,#demo-retro) .rc-social button:hover,:is(#retro,#demo-retro) .rc-word:hover,#life a:hover,#umbrella:hover,summary:hover,#skills dt:hover){color:#ff907b}
+[data-theme=dark] :is(:is(#retro,#demo-retro) .rc-social button:hover,:is(#retro,#demo-retro) .rc-word:hover,#life a:hover,summary:hover,#skills dt:hover){color:#ff907b}
 [data-theme=dark] :is(#retro,#demo-retro) .rc-cable{stroke:#a3a8b1}
 [data-theme=dark] :focus-visible{outline-color:#99c1ff}
 [data-theme=dark] .burn-target.cooled :is(time,b,summary){color:var(--link)}

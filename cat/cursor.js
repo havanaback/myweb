@@ -246,8 +246,13 @@
     host.hidden=true;
     root.classList.remove('kitten-active');
   }
+  const desktop=document.querySelector('#desktop');
+  let mouse;
   function move(e) {
+    if(e.pointerType==='mouse')mouse={clientX:e.clientX,clientY:e.clientY,buttons:e.buttons,pointerType:'mouse'};
+    else mouse=null;
     if(!toggle.checked || !allowed.matches || e.pointerType!=='mouse' || document.fullscreenElement ||
+       (desktop && e.clientY<desktop.getBoundingClientRect().top) ||
        e.target.closest?.('input,textarea,select,#quick-menu,[contenteditable=true],dialog:modal')) {
       hide();
       return;
@@ -292,9 +297,16 @@
   for(const type of ['pointermove','pointerdown','pointerup']) {
     window.addEventListener(type,move,{capture:true,passive:true});
   }
-  window.addEventListener('pointerout',e=>{ if(!e.relatedTarget) hide(); });
+  function refreshRegion(){
+    if(!mouse||!desktop)return;
+    const target=document.elementFromPoint(mouse.clientX,mouse.clientY);
+    if(target&&host.hidden===(mouse.clientY>=desktop.getBoundingClientRect().top))move({...mouse,target});
+  }
+  window.addEventListener('scroll',refreshRegion,{passive:true});
+  window.addEventListener('resize',refreshRegion);
+  window.addEventListener('pointerout',e=>{ if(!e.relatedTarget){mouse=null;hide();} });
   window.addEventListener('pointercancel',hide);
-  window.addEventListener('blur',hide);
+  window.addEventListener('blur',()=>{mouse=null;hide()});
   window.addEventListener('pagehide',hide);
   document.addEventListener('visibilitychange',hide);
   document.addEventListener('fullscreenchange',hide);

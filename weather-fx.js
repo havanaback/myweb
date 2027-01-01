@@ -89,8 +89,7 @@ const weatherFX=(()=>{
         }
         p.a=(p.a+w)%w;
         p.b+=p.v*dt;
-        const dx=p.a-x-1;
-        const cap=open&&Math.abs(dx)<17?floor-24-9*Math.sqrt(1-dx*dx/289):p.base;
+        const cap=p.base;
         let contact=cap;
         for(let row=Math.max(0,Math.floor(start));row<=p.b&&row<cap;row++){
           if(mask[row*w+Math.floor(p.a)]){contact=row;break}

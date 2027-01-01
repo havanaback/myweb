@@ -1,0 +1,129 @@
+window.duoModels={};
+function createRig(view,names,ready){
+  const gl=view.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
+  let program,meshes,assets;
+  const {cos,sin}=Math;
+  const move=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];
+  const rx=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1];
+  const ry=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1];
+  const rz=a=>[cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1,0,0,0,0,1];
+  function multiply(a,b){
+    const r=new Float32Array(16);
+    for(let i=0;i<16;i+=4)for(let j=0;j<4;j++)
+      r[i+j]=a[j]*b[i]+a[4+j]*b[i+1]+a[8+j]*b[i+2]+a[12+j]*b[i+3];
+    return r;
+  }
+  const chain=(...m)=>m.reduce(multiply);
+  const pivot=(x,y,z,...r)=>chain(move(x,y,z),...r,move(-x,-y,-z));
+
+  async function loadMesh(name) {
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='assets/duo/'+name+'.js'+(name==='kid'?'?v=eyes2':name==='storm'?'':'?v=free1');
+      script.onload=resolve;script.onerror=reject;
+      document.head.append(script);
+    });
+    const bytes=Uint8Array.from(atob(window.duoModels[name]),ch=>ch.charCodeAt(0));
+    delete window.duoModels[name];
+    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  function upload(buffer) {
+    const count=new DataView(buffer).getUint32(0,true);
+    const vao=gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(buffer,4,16*count),gl.STATIC_DRAW);
+    // XYZ int16, normal int8, RGB, joint, weight and gloss bytes.
+    function attribute(id,type,offset){
+      gl.enableVertexAttribArray(id);
+      gl.vertexAttribPointer(id,3,type,false,16,offset);
+    }
+    attribute(0,gl.SHORT,0);attribute(1,gl.BYTE,6);
+    attribute(2,gl.UNSIGNED_BYTE,9);attribute(3,gl.UNSIGNED_BYTE,12);
+    const indices=new Uint16Array(new Uint32Array(buffer,4+count*16));
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
+    return {vao,count:indices.length};
+  }
+  function setup(){
+    const prog=gl.createProgram();
+    function shader(type,src){
+      const s=gl.createShader(type);
+      gl.shaderSource(s,'#version 300 es\n'+src);
+      gl.compileShader(s);
+      if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+      gl.attachShader(prog,s);gl.deleteShader(s);
+    }
+    shader(gl.VERTEX_SHADER,`
+      precision highp float;
+      layout(location=0) in vec3 pos;
+      layout(location=1) in vec3 normal;
+      layout(location=2) in vec3 color;
+      layout(location=3) in vec3 skin;
+      uniform mat4 rig[17];
+      uniform vec4 screen;
+      out vec3 n;
+      out vec3 albedo;
+      out float shine;
+      void main(){
+        int i=int(skin.x);
+        float w=skin.y/255.;
+        mat4 mat=rig[i]*(1.-w)+rig[i+1]*w;
+        // Only the full-height actors supply pelvis and lumbar transforms.
+        if (i==0 && rig[15][3][3]>.5) {
+          float y=pos.y/2000.;
+          float waist=smoothstep(4.85,5.89,y);
+          float ribs=smoothstep(5.89,6.98,y);
+          mat=rig[15]*(1.-waist)+rig[16]*(waist-ribs)+mat*ribs;
+        }
+        vec3 p=(mat*vec4(pos/2000.,1.)).xyz;
+        gl_Position=vec4(screen.xy+vec2(p.x,p.y-.041*p.z)*screen.zw,-p.z*.11,1.);
+        n=mat3(mat)*normal/126.;
+        albedo=color/255.;
+        shine=skin.z;
+      }`);
+    shader(gl.FRAGMENT_SHADER,`
+      precision highp float;
+      in vec3 n;
+      in vec3 albedo;
+      in float shine;
+      out vec4 frag;
+      void main(){
+        vec3 N=normalize(n);
+        if(N.z<0.)N=-N;
+        vec3 L=normalize(vec3(-.52,.82,.8));
+        float soft=clamp(.52+.54*dot(L,N),0.,1.);
+        float rim=pow(1.-N.z,3.)*max(0.,dot(N,normalize(vec3(.8,.6,.0))));
+        float spec=pow(max(0.,dot(N,normalize(L+vec3(0,0,1)))),26.);
+        vec3 rgb=albedo*(vec3(.56,.51,.51)+soft*vec3(.55,.57,.61));
+        rgb+=rim*.23+spec*(.046+.20*shine);
+        if(shine>1.5)rgb=albedo*1.14;
+        frag=vec4(rgb,1.);
+      }`);
+    gl.linkProgram(prog);
+    if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    gl.enable(gl.DEPTH_TEST);
+    program={rig:gl.getUniformLocation(prog,'rig[0]'),screen:gl.getUniformLocation(prog,'screen')};
+    meshes=assets.map(upload);
+  }
+
+  view.addEventListener('webglcontextlost',e=>{e.preventDefault();meshes=null;ready()});
+  view.addEventListener('webglcontextrestored',()=>{if(assets){setup();ready()}});
+  if(gl && 'DecompressionStream' in window){
+    Promise.all(names.map(loadMesh)).then(buffers=>{
+      assets=buffers;setup();ready();
+    }).catch(err=>console.warn('Character preview:',err));
+  }
+  return {move,rx,ry,rz,chain,pivot,get active(){return !!meshes},
+    clear(){if(meshes){gl.viewport(0,0,view.width,view.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}},
+    clearDepth(){if(meshes)gl.clear(gl.DEPTH_BUFFER_BIT)},
+    paint(id,x,y,sx,sy,data){
+      const item=meshes[id];
+      gl.bindVertexArray(item.vao);
+      gl.uniform4f(program.screen,x,y,sx,sy);
+      gl.uniformMatrix4fv(program.rig,false,data);
+      gl.drawElements(gl.TRIANGLES,item.count,gl.UNSIGNED_SHORT,0);
+    }
+  }
+}
