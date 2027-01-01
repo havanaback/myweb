@@ -14,6 +14,14 @@
   const mask = document.createElement('canvas').getContext('2d');
   if (!ctx || !ink || !mask) return;
   document.body.append(host);
+  const toggle = document.getElementById('cat-switch');
+  const key = 'havana-cat-cursor';
+  try { toggle.checked = localStorage.getItem(key) !== 'off'; } catch {}
+  toggle.addEventListener('change', () => {
+    hide();
+    try { localStorage.setItem(key, toggle.checked ? 'on' : 'off'); } catch {}
+  });
+  const size = .78;
   const width = 180, height = 154, ox = 90, oy = 119;
   const black = '#050505', gold = '#ffc500', seam = '#444';
   const { sin, cos, PI, abs, hypot } = Math;
@@ -91,6 +99,7 @@
   }
   // Project the hips, shoulders and paws onto a slightly tilted ground plane.
   function drawCat(time,side,front,run,stride,sit,sleep,tap) {
+    const catX=x, catY=y;
     const wave = sin(stride), reach = cos(stride);
     const strideLift = run*(3+4*Math.max(0,wave));
     const length = 16+run*6-sleep*4;
@@ -128,6 +137,16 @@
         const px = x + leg*front*9 + side*(step+end*1.7+tap*(end===1 ? 7 : 0));
         const py = end*front*8 - leg*side*3 - 5 - run*(4+4*wave*leg) - strideLift*.45;
         if (sleep>.7) continue;
+        if (end===1 && leg===1 && strike>0) {
+          const hitX=Math.max(-44,Math.min(44,(mx-catX)/size));
+          const hitY=Math.max(-24,Math.min(18,(my-catY)/size));
+          const lift=ease(strike/.28)*(1-ease((strike-.28)/.24));
+          const land=ease((strike-.28)/.24)*(1-ease((strike-.7)/.3));
+          const pawX=px+(x+30-px)*lift+(hitX-px)*land;
+          const pawY=py+(-42-py)*lift+(hitY-py)*land;
+          limb(x,y, pawX+6,(y+pawY)*.5+5,pawX,pawY,11);
+          continue;
+        }
         limb(x+leg*front*6,y+3, x+leg*front*9+side*(step*.5-end*4),y+13,
           px, py+tap*(end===1?4:0),11);
       }
@@ -183,10 +202,11 @@
       }
       ctx.restore();
     }
-    canvas.style.transform = 'translate3d('+Math.round(x-ox)+'px,'+Math.round(y-oy)+'px,0)';
+    canvas.style.transform = 'translate3d('+Math.round(x-ox)+'px,'+Math.round(y-oy)+'px,0) scale('+size+')';
   }
 
   let x=0,y=0,mx=0,my=0,angle=-.72,heading=angle,stride=0,run=0;
+  let strike=0;
   let last=0,moved=0,tapped=-1000,frame=0,timer=0,sit=0,sleep=0;
   function schedule() {
     clearTimeout(timer);
@@ -205,14 +225,16 @@
     const aim=heading+delta*turn;
     angle+=Math.atan2(sin(aim-angle),cos(aim-angle))*(1-Math.exp(-dt*17));
     const side=sin(angle), front=cos(angle);
-    const dx=mx-32*side-x,dy=my-5-12*front-y+sleep*4;
+    const dx=mx-32*side*size-x,dy=my-(5+12*front-sleep*4)*size-y;
     const dist=hypot(dx,dy);
     const follow=1-Math.exp(-dt*(10+Math.min(2,dist/150)));
     x+=dx*follow;
     y+=dy*follow;
     run+=(ease(dist/115)-run)*(1-Math.exp(-dt*16));
     stride+=dt*(8+run*18);
-    const tap=clamp(1-(now-tapped)/330);
+    strike=clamp((now-tapped)/320);
+    if(strike===1) strike=0;
+    const tap=strike;
     render(now/1000,side,front,run,sit,sleep,sin(tap*PI));
     if (idle>4) timer=setTimeout(schedule,100);
     else schedule();
@@ -225,8 +247,8 @@
     root.classList.remove('kitten-active');
   }
   function move(e) {
-    if(!allowed.matches || e.pointerType!=='mouse' || document.fullscreenElement ||
-       e.target.closest?.('input,textarea,select,[contenteditable=true],dialog:modal')) {
+    if(!toggle.checked || !allowed.matches || e.pointerType!=='mouse' || document.fullscreenElement ||
+       e.target.closest?.('input,textarea,select,#quick-menu,[contenteditable=true],dialog:modal')) {
       hide();
       return;
     }
@@ -236,8 +258,8 @@
     my=e.clientY;
     if(host.hidden) {
       heading=angle=-.72;
-      x=mx-32*sin(angle);
-      y=my-5-12*cos(angle);
+      x=mx-32*size*sin(angle);
+      y=my-(5+12*cos(angle))*size;
       last=now;
       run=sit=sleep=0;
       host.hidden=false;
@@ -252,6 +274,13 @@
     if(e.type==='pointerdown') {
       tapped=now;
       dot.getAnimations().forEach(a=>a.cancel());
+      dot.classList.remove('pat');
+      void dot.offsetWidth;
+      dot.classList.add('pat');
+      dot.animate([
+        {backgroundColor:'transparent',borderColor:'transparent'},
+        {backgroundColor:'transparent',borderColor:'transparent'}
+      ],{delay:145,duration:82});
       dot.animate([
         {boxShadow:'0 0 0 0 rgba(0,0,0,.24)',scale:'.8'},
         {boxShadow:'0 0 0 9px rgba(0,0,0,0)',scale:'1'}
