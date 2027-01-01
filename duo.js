@@ -322,10 +322,23 @@ function createDuo(ledge) {
       oval(c,0,0,.22,.22,'#fffde3');c.restore();
     }
   }
+  let greeting=0;
   function draw(time){
     ctx.clearRect(0,0,W,H);
     fx.clearRect(0,0,W,H);
     rig.clear();
+    if(greeting<5.2&&rig.active&&!still.matches){
+      const kid=motion(0,true,1),friend=motion(0,false,1);
+      const look=pulse(greeting,0,.46,4.45,5.2);
+      for(const p of [kid,friend]){
+        p.nod=-look*(p.id?.44:.67);
+        p.yaw*=1-.67*look;
+        actor(p,greeting);
+      }
+      bubble(kid,'你看上面他们好热闹啊',(greeting-.24)/2.55);
+      bubble(friend,'走，咱们也去凑个热闹！',(greeting-2.85)/2.18);
+      return;
+    }
     const t=time%42,dir=time%84<42?1:-1;
     const game=t>=25.55&&t<34.2;
     if(game!==playing){playing=game;garden.update({percent:game?100:0})}
@@ -366,7 +379,11 @@ function createDuo(ledge) {
   }
   let frame=0,last=0,time=0,inside=false;
   function tick(now){
-    time+=last?min(.067,(now-last)*.001):0;
+    const dt=last?min(.067,(now-last)*.001):0;
+    if(greeting<5.2){
+      if(greeting<2.8&&greeting+dt>=2.8)window.dispatchEvent(new Event('ledge-greeting'));
+      greeting+=dt;
+    }else time+=dt;
     last=now;draw(time);frame=requestAnimationFrame(tick);
   }
   function sync(){
@@ -375,7 +392,7 @@ function createDuo(ledge) {
     if(still.matches||!rig.active)draw(0);
     else frame=requestAnimationFrame(tick);
   }
-  new IntersectionObserver(([e])=>{inside=e.isIntersecting;sync()}).observe(ledge);
+  new IntersectionObserver(([e])=>{inside=e.intersectionRatio>=.65;sync()},{threshold:[0,.65]}).observe(ledge);
   document.addEventListener('visibilitychange',sync);
   still.addEventListener('change',sync);
   layout();

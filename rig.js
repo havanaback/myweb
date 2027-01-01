@@ -2,6 +2,7 @@ window.duoModels={};
 function createRig(view,names,ready){
   const gl=view.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   let program,meshes,assets;
+  let failed=!gl||!window.DecompressionStream;
   const {cos,sin}=Math;
   const move=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1];
   const rx=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1];
@@ -109,13 +110,24 @@ function createRig(view,names,ready){
   }
 
   view.addEventListener('webglcontextlost',e=>{e.preventDefault();meshes=null;ready()});
-  view.addEventListener('webglcontextrestored',()=>{if(assets){setup();ready()}});
+  function fail(err){
+    failed=true;
+    console.warn('Character preview:',err);
+    ready();
+  }
+  function activate(){
+    if(gl.isContextLost())return;
+    try{setup();failed=false}catch(err){fail(err);return}
+    ready();
+  }
+  view.addEventListener('webglcontextrestored',()=>{if(assets)activate()});
   if(gl && 'DecompressionStream' in window){
     Promise.all(names.map(loadMesh)).then(buffers=>{
-      assets=buffers;setup();ready();
-    }).catch(err=>console.warn('Character preview:',err));
+      assets=buffers;activate();
+    },fail);
   }
   return {move,rx,ry,rz,chain,pivot,get active(){return !!meshes},
+    get loading(){return !failed&&!meshes},
     clear(){if(meshes){gl.viewport(0,0,view.width,view.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}},
     clearDepth(){if(meshes)gl.clear(gl.DEPTH_BUFFER_BIT)},
     paint(id,x,y,sx,sy,data){

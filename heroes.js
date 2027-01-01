@@ -587,13 +587,14 @@ function createBattle(){
     // Each leg solves a hip–ankle triangle. During stance the forward
     // coordinate subtracts exactly the distance the pelvis has travelled.
     const goals=[];
-    let pelvis=-.065-1.13*prep-.33*jab-.5*brace-.56*rest-.15*scan-.075*read-.12*abs(shift)+.029*breathing
+    let pelvis=-1.65*(a.sit||0)-.065-1.13*prep-.33*jab-.5*brace-.56*rest-.15*scan-.075*read-.12*abs(shift)+.029*breathing
       +moveWeight*(-.052-(.096+.205*run)*contact);
     for(const s of [-1,1]){
       const phase=(step+(s<0?0:.5))%1;
       const free=clamp((phase-stance)/(1-stance));
       const arch=sin(PI*free)**2;
       let z=a.stride*moveWeight*(stance*.5-phase+ease(free))+.28*s*(1-pace);
+      z+=1.5*(a.sit||0);
       z+=(.97*brace+.65*jab)*s;
       let rise=moveWeight*(.64+1.06*run)*arch;
       const float=flying?max(air,k==='hover'?p:0):air;
@@ -699,6 +700,7 @@ function createBattle(){
         reach(pulse(clock,4,5,9.2,10),-.84,-.87-.96*pulse(clock,6.2,7,8,9),.18,.12);
         reach(pulse(clock,11,12.45,23,24),.02,-.24,.83,.03);
       }
+      if(a.sit)reach(a.sit,lead?-.82-.22*a.sip:-.41,lead?-1.04-.94*a.sip:-.55,.16,.2);
       const shoulderX=shoulder*s;
       const lift=follow(a,'raise'+s,.13*max(0,-upper-1.65)+.051*amplitude*s*sin(gait),19);
       const sh=follow(a,'arm'+s,upper,pace>.2?48:24);
@@ -745,6 +747,11 @@ function createBattle(){
   // Short exchanges are tied to what the speakers are actually doing.
   let chat=null, nextChat=.15, lastTopic='';
   const topics={
+    roast:[['给你烤个棉花糖！','小火！小火呀！'],['看我的控火术！','别把糖烤焦啦！']],
+    race:[['风火轮和蛛丝比一比？','终点就在标题上！'],['跟得上我吗？','等我换根蛛丝！']],
+    snack:[['外脆里软，真香！','给俺留一口！'],['熊二，换勺蜂蜜吗？','成交！再烤一串吧！']],
+    kite:[['谁把我的风筝吹跑啦？','我踩风火轮去追！'],['帮我看看风向！','往右，快放线！']],
+    flip:[['这圈翻得怎么样？','落地记得屈膝！'],['再来个空翻？','这回我给你打分！']],
     rays:[['准备好了吗？','光线对练，开始！'],['这次谁先收手？','一起倒数吧！']],
     photo:[['看镜头，三二一！','我刚才眨眼了！'],['合个影吧？','等我摆个姿势！']],
     yoyo:[['蛛丝也能玩悠悠球！','别缠到鞋带啦。'],['想学这招吗？','先教我怎么收线！']],
@@ -796,7 +803,15 @@ function createBattle(){
   function converse(){
     if(!time)return;
     const t=time%24;
-    if(rig.active&&round%2===1&&t<10.8){
+    const cue=rig.active&&(
+      round%2===0&&t<3.55?[0,kids[1],kids[0],'roast']:
+      round%2===0&&t>=8.4&&t<11.95?[8.4,kids[2],cast[0],'race']:
+      round%2===1&&t>=11&&t<14.55?[11,kids[1],kids[2],'kite']:
+      t>=19&&t<22.55?(round%2?[19,kids[2],cast[3],'flip']:[19,kids[0],friends[2],'snack']):null);
+    if(cue){
+      const [offset,a,b,key]=cue,start=round*24+offset;
+      if(!chat||chat.start!==start){say(a,b,key);chat.start=start}
+    }else if(rig.active&&round%2===1&&t<10.8){
       const i=Math.floor(t/3.6),start=round*24+i*3.6;
       if(time-start>=3.54){chat=null;return}
       if(!chat||chat.start!==start){
@@ -825,6 +840,8 @@ function createBattle(){
     chat.text=chat.lines[Number(reply)];
     chat.alpha=pulse(age%1.77,0,.16,1.48,1.74);
   }
+  let greetingAt=-Infinity;
+  window.addEventListener('ledge-greeting',()=>{greetingAt=performance.now()});
   function bubble(){
     if(!chat||!chat.alpha)return;
     const {speaker:a,text,alpha}=chat;
@@ -840,7 +857,7 @@ function createBattle(){
       chat.who=a;
       chat.side=x>edge-width-21?-1:x<-edge+width+21?1:right?-1:leftCrowded?1:x>0?1:-1;
     }
-    const dir=chat.side;
+    const dir=a.id===9&&a.x<0?1:chat.side;
     const left=clamp(x+(dir>0?20:-20-width),-edge+6,edge-width-6);
     const top=clamp(y-height-12+(1-alpha)*5,ceiling+8,4-height);
     const lip=x+dir*6,tip=clamp(lip,left+14,left+width-14);
@@ -1152,32 +1169,76 @@ function createBattle(){
   // Ground coordinates are X and Z. Screen Y foreshortens Z.
   const depthScale=.52;
   let dance=null,partyAt=24;
+  function teaSpot(i){
+    const pair=Math.floor(i/2),wide=space>=1220;
+    const column=wide?pair:pair%3;
+    const x=((column+.5)/(wide?6:3)-.5)*min(space,1840);
+    const y=wide?-38-62*(pair%2):-10-121*Math.floor(pair/3);
+    return [x,y];
+  }
+  function serveTea(){
+    const {group,t}=dance;
+    for(let i=0;i<12;i+=2){
+      const [x,y]=teaSpot(i),p=group[i].sit;
+      if(!p)continue;
+      c.save();c.translate(x,y);c.scale(p,p);
+      dot('#36241e33',0,0,27,5);
+      shape('#61362a','M-16 -16L16 -16L12 0H-12Z');
+      dot('#302724',0,-16,17,5);
+      dot('#ff722d',0,-7,6,4);
+      for(let j=-2;j<=2;j++)dot('#ffc04a',j*5,-17,3,4+sin(12*t+j));
+      c.beginPath();c.arc(0,-29,11,PI,tau);c.strokeStyle='#67442f';c.lineWidth=3;c.stroke();
+      shape('#334c4b','M-10 -29L-22 -36L-14 -24L0 -20Z');
+      dot('#405e5b',0,-26,14,9);dot('#83a59b',0,-33,10,2.6);
+      dot('#aa7746',0,-36,3);
+      for(let j=0;j<4;j++){
+        const u=(t*.83+i*.17+j/4+20)%1;
+        c.globalAlpha=(1-u)*.65;
+        dot(night?'#fff':'#a1a9b2',-21+sin(7*u+t+i)*5,-38-28*u,2+u*3,3+u*4);
+      }
+      c.restore();
+      for(const a of [group[i],group[i+1]]){
+        const [hx,hy]=a.cup;
+        c.save();c.translate(hx,hy-2);c.scale(a.sit,a.sit);
+        shape('#b58958','M-7 -5H7L5 3H-5Z');dot('#fff3d8',0,-5,7,2.6);dot('#9b5321',0,-5,5,1.7);
+        c.restore();
+      }
+    }
+  }
   function gather(){
     chat=null;guest=null;
-    const group=[...cast,...friends];
+    const group=[...cast,...friends,...kids];
     for(const a of group){
       if(a.id<6)begin(a,'circle',15);
       a.origin=[a.x,a.depth,a.lift||0];
       a.age=0;a.air=0;a.power=0;a.hop=0;
       a.step ||= 0;
     }
-    // Assign adjacent places by bearing, keeping the approach paths short.
-    group.sort((a,b)=>atan2(a.depth+49,a.x*space)-atan2(b.depth+49,b.x*space));
-    dance={group,t:0};
+    const seats=group.slice().sort((a,b)=>a.x-b.x);
+    for(let i=0;i<12;i+=2){
+      const j=i+Math.floor(Math.random()*min(4,12-i));
+      [seats[i],seats[j]]=[seats[j],seats[i]];
+    }
+    seats.forEach(a=>{a.sit=0});
+    dance={group:seats,t:-12};
   }
   function danceStep(dt){
     const {group}=dance,t=dance.t+=dt;
     const join=ramp(t,0,3.6),leave=ramp(t,11.6,15);
     const turn=tau*progress(t-4,7.2);
     group.forEach((a,i)=>{
-      const angle=i*tau/9-PI+turn;
+      const angle=i*tau/group.length-PI+turn;
       const [x,d,l]=a.origin;
       const oldX=a.x,oldY=a.depth;
-      const out=a.id<6?(i-4)*min(.1,95/space):x;
-      a.x=mix(mix(x,68*cos(angle)/space,join),out,leave);
-      a.depth=mix(mix(d,-49+68*depthScale*sin(angle),join),a.id<6?-102:d,leave);
-      a.lift=l*(1-ramp(t,0,2.4));
-      a.air=l>0?1-ramp(t,1.6,2.4):0;
+      const out=a.id<6?(i-5.5)*min(.077,85/space):x;
+      const [tx,ty]=teaSpot(i),side=i%2?-1:1;
+      const arrive=ramp(t,-12,-8.5);
+      a.x=mix(mix(x,(tx-side*55)/space,arrive),86*cos(angle)/space,join)*(1-leave)+out*leave;
+      a.depth=mix(mix(mix(d,ty,arrive),-49+86*depthScale*sin(angle),join),a.id<6?-102:d,leave);
+      a.lift=l*(1-ramp(t,-12,-9.6));
+      a.air=l>0?1-ramp(t,-10.4,-9.6):0;
+      a.sit=pulse(t-i*.035,-8.46,-7.74,-1.52,-.65);
+      a.sip=a.sit*max(0,sin(t*2.12+i*1.83))**2;
       const dx=(a.x-oldX)*space,dz=(a.depth-oldY)/depthScale;
       const dist=hypot(dx,dz),speed=dt?dist/dt:0;
       a.age=t;a.pace=ramp(speed,0,45);a.run=ramp(speed,85,190);
@@ -1185,34 +1246,40 @@ function createBattle(){
       a.step+=dist/(a.id<6?10*a.stride:38);
       const heading=atan2(-sin(angle),cos(angle));
       if(speed>1)a.yaw=atan2(dx,dz);
+      if(t>=-8.5&&t<0)a.yaw=mix(a.yaw,side*1.09,1-exp(-dt*10));
       if(t>=3.6&&t<=11.6)a.yaw=heading;
       a.gaze=a.yaw;a.dir=sin(a.yaw)<0?-1:1;
-      if(a.id<6)pose(a);
+      if(a.id<6){pose(a);a.cup=a.palm;}
       else{
-        const j=8-a.id,H=[5.143,3.308,4.69][j],hip=[2.66,1.77,2.19][j];
-        const base=ry(a.yaw),wave=sin(tau*a.step)*a.pace;
+        const j=8-a.id,H=[5.143,3.308,4.69][j]??3.49,hip=[2.66,1.77,2.19][j]??1.7;
+        const base=chain(move(0,-.65*a.sit,0),ry(a.yaw)),wave=sin(tau*a.step)*a.pace;
         a.data.fill(0);a.data.set(base);a.data.set(chain(base,pivot(0,H,0,rx(.09*wave))),16);
         for(let r=0;r<2;r++){
           const s=2*r-1;
-          a.data.set(chain(base,pivot(0,hip,0,rx(s*wave*.54))),(2+r)*16);
-          a.data.set(chain(base,pivot(0,H,0,rx(-s*wave*.35))),(4+r)*16);
+          a.data.set(chain(base,pivot(0,hip,0,rx(s*wave*.54-.89*a.sit))),(2+r)*16);
+          const arm=chain(base,pivot(0,H,0,rx(-s*wave*.35-a.sit*(s===-side?1.42+.87*a.sip:.52))));
+          a.data.set(arm,(4+r)*16);
+          if(s===-side){
+            const q=project(arm,s*([1.91,1.016,.862,1.26,.97,.97][a.id-6]),H-(a.id>=9?1.61:2.11),0);
+            a.cup=[a.x*space+q[0],a.depth+q[1]];
+          }
         }
       }
     });
     const hold=pulse(t,3.58,3.99,11.21,11.58);
     if(hold)group.forEach((a,i)=>{
       const id=a.id,human=id<6;
-      const H=[7.13,7.13,7.13,7.13,7.13,7.13,4.69,3.308,5.143][id];
-      const W=[1.21,1.54,1.39,1.36,1.194,1.222,1.91,1.016,.862][id];
+      const H=[7.13,7.13,7.13,7.13,7.13,7.13,4.69,3.308,5.143,3.49,3.49,3.49][id];
+      const W=[1.21,1.54,1.39,1.36,1.194,1.222,1.91,1.016,.862,1.26,.97,.97][id];
       // Match both hands at one shared point halfway between neighbours.
       for(let r=0;r<2;r++){
-        const s=2*r-1,b=group[(i+s+9)%9],sx=s*W;
+        const s=2*r-1,b=group[(i+s+group.length)%group.length],sx=s*W;
         const joint=chain(a.data.subarray(0,16),move(sx,H,0));
         const x=(b.x-a.x)*space/20-joint[12];
         const z=(b.depth-a.depth)/(20*depthScale)-joint[14];
-        const y=(id===7||b.id===7?4.7:5.45)+.22*sin(t*4)-joint[13];
+        const y=(id===7||b.id===7||id>=9||b.id>=9?4.7:5.45)+.22*sin(t*4)-joint[13];
         const scale=move(0,0,0);
-        scale[5]=hypot(x,y,z)/(human?3.01:2.112);
+        scale[5]=hypot(x,y,z)/(human?3.01:id>=9?1.61:2.112);
         const arm=chain(move(joint[12],joint[13],joint[14]),ry(atan2(-x,-z)),rx(atan2(hypot(x,z),-y)),scale,move(-sx,-H,0));
         for(const n of human?[8+2*r,9+2*r,13+r]:[4+r]){
           for(let j=0;j<16;j++)a.data[n*16+j]=mix(a.data[n*16+j],arm[j],hold);
@@ -1232,28 +1299,39 @@ function createBattle(){
   }
   const kids=[9,10,11].map(id=>({id,data:new Float32Array(272)}));
   function playKids(){
-    const t=time%16, span=min(395,space*.39);
+    const t=time%24, span=min(395,space*.39);
     for(const a of kids){
       const dragon=a.id===9,lotus=a.id===11;
-      const fire=a.id===10?pulse(t,2.4,3.1,5.1,5.65):0;
-      const glide=lotus?pulse(t,.6,2.4,14.2,15.9):0;
+      const fire=a.id===10?pulse(t,1.72,2.25,3.14,3.58):0;
+      const glide=lotus?pulse(t,.6,2.4,22.2,23.85):0;
       const hop=dragon?pulse(t,1,2,6,7)*abs(sin(4*t)):0;
-      const phase=tau*t/16;
-      const x=lotus?-span*cos(phase):dragon?span*.79+26*sin(phase*2):-span*.84+24*cos(phase);
+      const phase=tau*t/24;
+      const flip=lotus?ease((t-19.5)/1.46):0;
+      const snack=dragon?pulse(t,18.6,19.3,22,22.8):0;
+      const kite=a.id===10&&round%2?pulse(t,10.8,11.5,14.5,15.6):0;
+      const meet=pulse(t,0,1.8,3.7,6.6);
+      const x=lotus?-span*cos(phase):dragon?mix(span*.79+26*sin(phase*2),-span*.84+24*cos(phase)+139,meet):-span*.84+24*cos(phase);
       a.x=x/space;a.depth=lotus?-24:dragon?-67:-87;
-      a.lift=lotus?glide*(99+32*sin(phase*3)):hop*23;
-      a.fire=fire;a.glide=glide;
-      const yaw=lotus?atan2(sin(phase),.43*cos(phase)):dragon?-.42+.3*cos(phase*2):.48+fire*.84;
-      const base=chain(ry(yaw),pivot(0,1.7,0,rx(.14*glide-.17*hop+.12*fire)));
-      const head=chain(base,pivot(0,3.98,0,rx(-.26*fire+.09*sin(t*4)),rz(.14*sin(3*t)*(1-fire))));
+      a.lift=lotus?glide*(123+32*sin(phase*3)):hop*23;
+      a.fire=fire;a.glide=glide;a.kite=kite;a.snack=snack;a.soles=[];
+      a.direction=sin(phase)>=0?1:-1;
+      a.lift+=lotus?49*sin(PI*flip)+11*glide:0;
+      const yaw=lotus?atan2(sin(phase),.43*abs(cos(phase))+.14):dragon?-.42+.3*cos(phase*2):.48+fire*.84;
+      a.yaw=yaw;
+      const base=chain(pivot(0,3,0,rz(-a.direction*tau*flip)),ry(yaw),pivot(0,1.7,0,rx(.14*glide-.17*hop+.12*fire)));
+      const head=chain(base,pivot(0,3.98,0,rx(-.26*fire+.09*sin(t*4)+snack*.27-.32*kite+.08*(chat?.speaker===a?sin(time*12):0)),rz(.14*sin(3*t)*(1-fire))));
       const q=project(head,0,4.34,1.28);
       a.mouth=[x+q[0],a.depth-a.lift+q[1]];
       a.data.set(base);a.data.set(head,16);
       for(let i=0;i<2;i++){
         const s=i*2-1,step=s*sin(5*t)*.23;
-        a.data.set(chain(base,pivot(s*.59,1.7,0,rx(step*(1-glide)+s*glide*.37),rz(.1*s))),16*(2+i));
+        const leg=chain(base,pivot(s*.59,1.7,0,
+          rx(step*(1-glide)-s*glide*.92*sin(yaw)),rz(s*(.1+.48*glide*cos(yaw)))));
+        a.data.set(leg,16*(2+i));
+        const foot=project(leg,s*.59,0,.18);
+        a.soles.push([x+foot[0],a.depth-a.lift+foot[1]]);
         a.data.set(chain(base,pivot(s*(dragon?1.26:.97),3.49,0,
-          rz(s*(.26+glide*1.07+fire*.52+hop*.63)),rx(dragon?-1.4+.65*sin(6*t+i):-.35-step-.62*fire))),16*(4+i));
+          rz(s*(.26+glide*1.07+fire*.52+hop*.63)),rx(dragon?-1.4+.65*sin(6*t+i)-snack*.62:-.35-step-.62*fire-1.7*kite))),16*(4+i));
       }
     }
   }
@@ -1275,18 +1353,49 @@ function createBattle(){
       }
       c.restore();
     }
-    c.save();c.translate(n.x*space,n.depth-n.lift);
-    c.rotate(.13*sin(time*2));
-    for(const [width,color] of [[6,'#b95108'],[4,'#ffbe24'],[1.7,'#fff9a6']]){
-      c.beginPath();c.ellipse(0,0,29,7,0,0,tau);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+    const d=kids[0];
+    const treat=max(d.snack,pulse(time%24,1.23,1.81,4.43,5.4));
+    if(treat){
+      const [u,v]=d.mouth;c.save();c.translate(u-10,v+4);c.scale(treat,treat);
+      line('#935425',2,1,13,-17,-6);dot('#b86a2e',-17,-6,8,7);dot('#fff2ce',-17,-7,7,6);c.restore();
     }
-    for(let i=0;i<9;i++){
-      const u=(time*2+i/9)%1;
-      c.globalAlpha=n.glide*(1-u);
-      dot('#ffb329',-Math.sign(sin(time*tau/16))*u*58,6+sin(i*31)*u*11,2);
+    if(boy.kite){
+      c.save();c.translate(x,y);c.scale(boy.kite,boy.kite);
+      const u=58+21*sin(time*3),v=-66+12*cos(time*4);
+      line('#897564',1,0,10,u*.6,v*.37,u,v);
+      c.translate(u,v);c.rotate(.3*sin(time*4));
+      shape('#e95432','M0 -15L14 0L0 22L-14 0Z');shape('#ffcf36','M0 -15V22L-14 0Z');
+      line('#c74d37',1.5,0,22,6,29,2,38);c.restore();
     }
-    c.restore();
   }
+  function windFire(){
+    const n=kids[2];
+    if(!n.glide)return;
+    ctx.save();ctx.translate(w/2,ground/unit);ctx.scale(size/unit,size/unit);
+    for(const [i,[x,y]] of n.soles.entries()){
+      ctx.save();ctx.translate(x,y+9*n.glide);ctx.scale(n.glide,n.glide);
+      const sign=n.direction;
+      for(let j=0;j<11;j++){
+        const u=(time*2.7+j/11)%1;
+        ctx.globalAlpha=(1-u)*.85;
+        ctx.fillStyle=j%2?'#ff4c0c':'#ffaf17';
+        ctx.beginPath();ctx.ellipse(-sign*u*43,sin(j*3+i)*6-u*6,11*(1-u),4*(1-u),0,0,tau);ctx.fill();
+      }
+      ctx.globalAlpha=1;ctx.scale(.68+.32*abs(sin(n.yaw)),1);
+      ctx.rotate(-sign*time*11+i);
+      for(let j=0;j<8;j++){
+        ctx.rotate(tau/8);ctx.fillStyle='#ff6814';
+        ctx.beginPath();ctx.moveTo(-3,-8);ctx.quadraticCurveTo(0,-11,5,-14);ctx.lineTo(3,-8);ctx.fill();
+        ctx.strokeStyle='#ffb921';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-8);ctx.stroke();
+      }
+      for(const [width,color] of [[4,'#df4211'],[2.4,'#ffd348'],[1,'#fff3b1']]){
+        ctx.beginPath();ctx.arc(0,0,8,0,tau);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+      }
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   // Local -X is the character's anatomical right. Pose the two forearms
   // independently so the glove meets the elbow without bending the wrist.
   function rayStance(a){
@@ -1341,11 +1450,13 @@ function createBattle(){
   const skyTiles=[];
   let maskWidth;
   function draw(dt){
+    // Start the scene clock only when the models or a real fallback are ready.
+    if(rig.loading){pixels=null;return}
     elapsed=dt;
     if(!dance)time+=dt;
     const W=w*unit,H=h*unit;
     headroom=hero.getBoundingClientRect().bottom-hero.querySelector('nav').getBoundingClientRect().bottom;
-    size=min(.82,W/645,max(.45,(headroom-16)/245));
+    size=.8*min(.82,W/645,max(.45,(headroom-16)/245));
     space=W/size;
     const band=Math.ceil(322*size/unit);
     top=h-band;ground=H-size*34;ratio=min(2,max(1.45,devicePixelRatio))*unit;
@@ -1358,7 +1469,7 @@ function createBattle(){
       view.height=layer.height=Math.ceil(band*ratio)
     }
     if(!cast.length)initialize();
-    if(!dance&&rig.active&&time>=partyAt&&friends.every(a=>Number.isFinite(a.x))){
+    if(!dance&&rig.active&&time>=partyAt&&[...friends,...kids].every(a=>Number.isFinite(a.x))){
       partyAt+=48;gather();
     }
     if(!dance)invite();
@@ -1388,12 +1499,19 @@ function createBattle(){
     order=cast.slice().sort((a,b)=>a.depth-b.depth);
     for(const a of cast)pose(a);
     }
-    if(rig.active){
+    if(rig.active&&!circling){
       playKids();
       order.push(...kids);order.sort((a,b)=>a.depth-b.depth);
       if(!circling)for(const a of cast.slice(4))if(a.kind==='rays')rayStance(a);
     }
     for(const a of order){
+      if(circling&&a.sit){
+        c.save();c.translate(a.x*space,a.depth);c.scale(a.sit,a.sit);
+        const height=a.id<6?22:a.id>=9?7:10;
+        for(const s of [-1,1])line('#79462e',4,s*9,-height,s*11,0);
+        dot('#985e39',0,-height,16,5);dot('#d4985a',0,-height-2,16,4);
+        c.restore();
+      }
       if(circling||a.id>=9)shade(a.x*space,a.depth,26,5,.2/(1+a.lift*.04));
       else{shadow(a);thread(a)}
       const up=(a.id===0||a.id>=4)&&a.lift>74;
@@ -1412,7 +1530,7 @@ function createBattle(){
       }
     }
     if(!circling){party();for(const a of cast)extras(a)}
-    if(rig.active){c.save();c.resetTransform();c.drawImage(view,0,0);c.restore();kidEffects();if(!circling){meal();rays();for(const a of cast)pastime(a)}}
+    if(rig.active){c.save();c.resetTransform();c.drawImage(view,0,0);c.restore();if(dance&&dance.t<0)serveTea();if(!circling){kidEffects();meal();rays();for(const a of cast)pastime(a)}}
     maskWidth=w+4*tile;
     if(maskCanvas.width!==maskWidth||maskCanvas.height!==band){maskCanvas.width=maskWidth;maskCanvas.height=band}
     if(rain&&!special()){
@@ -1429,7 +1547,16 @@ function createBattle(){
     for(const {x,y,tile,start} of skyTiles){
       ctx.drawImage(layer,mainWidth+start*ratio,0,tile*ratio,tile*ratio,x,y,tile,tile);
     }
-    bubble();
+    if(rig.active&&!circling)windFire();
+    const hello=(performance.now()-greetingAt)/1000;
+    if(hello<2.2&&rig.active){
+      const previous=chat;
+      const speaker=cast.filter(a=>a.lift<40).sort((a,b)=>abs(a.x)-abs(b.x))[0];
+      if(speaker){
+        chat={speaker,text:dance&&dance.t<0?'给你们留了两杯茶！':'快来，一起玩呀！',alpha:pulse(hello,0,.18,1.95,2.2)};
+        bubble();chat=previous;
+      }
+    }else bubble();
   }
   hero.addEventListener('click',event=>{
     if(dance||!cast.length||reduced.matches||event.target.closest('button,a,nav,input,summary,h1,p,dialog')||
