@@ -1,0 +1,35 @@
+/* Keep the actual click target under the dot, independent of the chase. */
+html.kitten-active, html.kitten-active body, html.kitten-active body * {
+  cursor: none !important;
+}
+html.kitten-active dialog:modal, html.kitten-active dialog:modal *,
+html.kitten-active :fullscreen, html.kitten-active :fullscreen * {
+  cursor: auto !important;
+}
+#kitten-trail, #kitten-trail * {
+  position: fixed;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  user-select: none;
+}
+#kitten-trail {
+  z-index: 2147483647;
+  width: 0;
+  height: 0;
+}
+#kitten-trail canvas {
+  width: 180px;
+  height: 154px;
+  image-rendering: auto;
+}
+#kitten-trail i {
+  box-sizing: content-box;
+  width: 10px;
+  height: 10px;
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #050505;
+  margin: -8px;
+}
+#kitten-trail.pressed i { background: #222; }
+html:has(dialog:modal) #kitten-trail, :fullscreen #kitten-trail { display:none }
