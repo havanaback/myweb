@@ -1,10 +1,10 @@
 (() => {
   const base = new URL('assets/3d/', document.baseURI);
   const urls = {
-    chunk: new URL('three-shared.js', base).href,
-    island: new URL('island.js', base).href,
-    jelly: new URL('jelly.js', base).href,
-    gummy: new URL('gummy.js?v=6', base).href
+    chunk: new URL('three-shared.js?v=7', base).href,
+    island: new URL('island.js?v=7', base).href,
+    jelly: new URL('jelly.js?v=7', base).href,
+    gummy: new URL('gummy.js?v=7', base).href
   };
   let warmed = false;
   const pending = new Map();

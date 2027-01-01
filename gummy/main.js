@@ -117,7 +117,7 @@ export function mountGummy(stage) {
 
   let renderer;
   try {
-    renderer = new T.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (err) {
     delete stage.dataset.gummyMounted;
     throw err;
@@ -133,7 +133,7 @@ export function mountGummy(stage) {
   renderer.shadowMap.type = T.PCFSoftShadowMap;
 
   const scene = new T.Scene();
-  scene.background = new T.Color(0xfafaf8);
+  renderer.setClearColor(0x000000, 0);
   scene.environment = makeStudioEnv(renderer);
   scene.environmentIntensity = 0.72;
 
@@ -156,7 +156,7 @@ export function mountGummy(stage) {
 
   const table = new T.Mesh(
     new T.CircleGeometry(28, 64).rotateX(-Math.PI / 2),
-    new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0 })
+    new T.ShadowMaterial({ opacity: 0.16, depthWrite: false })
   );
   table.receiveShadow = true;
   scene.add(table);
