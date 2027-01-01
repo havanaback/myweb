@@ -1,6 +1,6 @@
 #home nav #badge-open {
   --press-height:44px; --press-size:16px; --press-edge:1px;
-  --press-width:92px; --press-padding:0 1em;
+  --press-width:0; --press-padding:0;
   letter-spacing:.06em;
 }
 [data-theme=dark] #badge-open{box-shadow:2px 4px 6px #0009,-2px -2px 4px #ffffff25}

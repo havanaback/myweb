@@ -397,9 +397,17 @@ html[data-theme=dark]{
  .rain-lens:before{transition:opacity .18s}
 }
 @media(max-height:760px){#home{min-height:740px}.intro{margin-bottom:10vh}}
-#home nav{display:grid;grid-template-columns:repeat(2,92px);gap:16px 18px;width:max-content}
-#home nav :is(#ignite,#weather){grid-column:1/-1;height:50px;font-weight:400}
-@media(max-width:520px){#home nav :is(#ignite,#weather){height:46px}}
+#home nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content minmax(0,1fr);gap:16px clamp(6px,2vw,16px);width:min(440px,100%)}
+#home nav #ignite{grid-column:1/-1;height:50px;font-weight:400}
+#home nav .tactile-push{--press-width:0;--press-padding:0;min-width:0}
+#home nav #weather{padding-inline:0}
+#home nav .repo-star{padding-inline:16px;white-space:nowrap}
+@media(max-width:520px){
+  #home nav #ignite{height:46px}
+  #home nav{grid-template-columns:1fr 1fr 1.6fr 1fr}
+  #home nav .repo-star{padding-inline:4px;gap:4px;font-size:14px;height:44px!important;min-width:0;width:100%!important;justify-content:center}
+  #home nav{row-gap:12px}
+}
 :is(#home nav #weather,#home .repo-star){
   position:relative;isolation:isolate;min-height:44px;font:400 16px/1.2 "Segoe UI",Arial,sans-serif;
   background:linear-gradient(165deg,#fff5,#ced3dd30 60%,#fff6);

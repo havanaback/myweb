@@ -31,6 +31,10 @@ function streak(color){
   return tile;
 }
 const modePicker=document.querySelector('#weather-mode');
+const skySwitch=document.querySelector('#sky-switch');
+skySwitch.checked=false;
+modePicker.value='rain';
+skySwitch.onchange=()=>draw(0);
 const intensityLabel=document.querySelector('label[for="rain-size"]');
 const special=()=>['hail','snow','dust'].includes(modePicker.value);
 let choosing=false;
@@ -159,7 +163,7 @@ function draw(dt){
   ctx.clearRect(0,0,w,h);
   const effect=rain&&special();
 
-  homeSky.paint(ctx,w,h,dt,effect?50:level.valueAsNumber);
+  if(skySwitch.checked)homeSky.paint(ctx,w,h,dt,effect?50:level.valueAsNumber);
   battle.draw(dt);
   if(effect){
     weatherFX.paint(ctx,modePicker.value,dt,level.valueAsNumber/50,mask);
@@ -168,7 +172,7 @@ function draw(dt){
   if(rain){
     windTime+=dt;
     const slope=.087+.035*Math.sin(windTime*.8);
-    ctx.fillStyle=mist;ctx.fillRect(0,0,w,h*.32);
+    if(skySwitch.checked){ctx.fillStyle=mist;ctx.fillRect(0,0,w,h*.32)}
     ctx.save();
     ctx.transform(1,0,slope,1,0,0);
     for(const d of drops){

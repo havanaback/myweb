@@ -1,7 +1,7 @@
 function createBattle(){
   const layer=document.createElement('canvas'), c=layer.getContext('2d',{willReadFrequently:true});
   const view=document.createElement('canvas');
-  const rig=createRig(view,['web','claw','armor','shield','tiga','zero'],()=>{if(w)window.requestAnimationFrame(()=>drawHome())});
+  const rig=createRig(view,['web','claw','armor','shield','tiga','zero','bear','lamb','monkey','dragon','gourd','lotus'],()=>{if(w)window.requestAnimationFrame(()=>drawHome())});
   function drawHome(){window.draw(0)}
   const {move,rx,ry,rz,chain,pivot}=rig;
   const {sin,cos,PI,min,max}=Math;
@@ -110,6 +110,7 @@ function createBattle(){
   // Normalized destinations survive viewport changes. Each actor owns its
   // schedule, stride, gaze and pose. Only a short encounter shares a clock.
   function begin(a,kind,duration,to=a.x){
+    a.ledge=null;
     a.kind=kind;a.age=0;a.length=duration;a.from=a.x;a.to=to;
     a.side=Math.sign(to-a.x)||a.dir;
     a.partner=null;a.rhythm=range(.77,1.05);
@@ -127,6 +128,29 @@ function createBattle(){
       }
       a.first=false;
     }
+  }
+  const ledges=[...hero.querySelectorAll('h1,#badge-open,#theme-switch,.repo-star,#weather')];
+  let visit=0,nextVisit=0;
+  function platform(a){
+    const box=hero.getBoundingClientRect(),r=a.ledge.getBoundingClientRect();
+    const title=a.ledge.matches('h1');
+    const width=title?min(r.width,parseFloat(getComputedStyle(a.ledge).fontSize)*8):r.width;
+    const mid=(r.left+r.width/2-box.left)/box.width-.5;
+    const half=min(width*.34,112)/box.width;
+    const y=r.top-box.top+(title?r.height*.16:1);
+    return {left:mid-half,right:mid+half,lift:(ground-y*h*unit/box.height)/size};
+  }
+  function visitLedge(a){
+    const n=visit++;
+    begin(a,'swing',2.1);
+    a.ledge=ledges[n%2?0:1+(n/2)%4];
+    a.takeoffDepth=a.depth;
+    const b=platform(a);
+    a.side=a.x<(b.left+b.right)/2?1:-1;
+    a.to=a.side>0?b.left:b.right;
+    a.length=clamp(1.65+abs(a.x-a.to)*space/430,1.9,3.5);
+    a.anchors=[{x:a.to,y:b.lift*size/ground,s:-a.side}];
+    nextVisit=time+14;
   }
   function destination(a,far=false){
     const edge=.5-74/space;
@@ -212,7 +236,7 @@ function createBattle(){
     a.stride=6.15;
   }
   function greetNeighbor(a){
-    const friend=cast.slice(0,4).filter(b=>!b.partner&&b.lift<3&&b.pace<.29&&
+    const friend=cast.slice(0,4).filter(b=>b!==guest&&!b.partner&&b.lift<3&&b.pace<.29&&
       !['ready','beam','throw','rope'].includes(b.kind)&&abs(b.x-a.x)*space>62)
       .sort((l,r)=>abs(a.x-l.x)-abs(a.x-r.x))[0];
     if(!friend)return false;
@@ -237,14 +261,78 @@ function createBattle(){
         joints:{},history:[],nextLook:range(1,2),glance:0};
     });
     cast.forEach(a=>a.to=a.x);
-    travel(cast[0],'swing',destination(cast[0],true));
+    visitLedge(cast[0]);
     begin(cast[1],'claws',range(2.7,4));
     begin(cast[2],'scan',range(3.6,5));
     begin(cast[3],'throw',range(2.5,3.6));
     launch(true);
   }
+  const hobbies=[
+    ['photo','yoyo'],['apple','coffee'],['drone','planet'],
+    ['ball','sketch'],['sunbeam','stars'],['orbit','sparks']
+  ];
+  function pastime(a){
+    const {kind:k,power:p,age:t,dir}=a;
+    if(!hobbies[a.id].includes(k))return;
+    const [x,y]=a.palm;
+    const q=(t*1.32)%1,arc=4*q*(1-q);
+    c.save();c.translate(x,y);c.scale(p,p);
+    if(k==='photo'){
+      c.translate(dir*6,-6);c.fillStyle='#242631';c.fillRect(-10,-7,20,14);
+      c.fillRect(-6,-10,8,4);dot('#a7c1cc',0,0,6);dot('#254060',0,0,4);
+      dot('#fff',1,-1,1.6);light(dir*7,-6,26*abs(sin(3*t))**24+.01,'#fffce4');
+    }else if(k==='yoyo'){
+      const v=23+17*sin(t*6),u=12*sin(t*3);
+      line('#8196ad',1.6,0,0,u,v);dot('#bf192c',u,v,7);dot('#fafafa',u,v,3);
+    }else if(k==='coffee'){
+      c.translate(dir*6,-7);dot('#9a5b37',9,0,5);dot('#f5cc96',9,0,3);
+      c.fillStyle='#c68146';c.fillRect(-8,-6,16,13);dot('#432620',0,-6,8,2);
+      for(let i=0;i<3;i++)line('#b2a69c',1.4,i*5-5,-11,i*5-5+sin(t*5+i)*3,-16,i*5-5,-22);
+    }else if(k==='ball'||k==='apple'){
+      c.translate(dir*4,-9-39*arc);c.rotate(q*tau);
+      if(k==='apple'){dot('#eb4938',0,0,8);dot('#76ac37',3,-8,5,2);dot('#ffd9bc',-3,-3,2)}
+      else{dot('#f09c32',0,0,10);line('#623419',1.4,-10,0,10,0);line('#623419',1.4,0,-10,0,10)}
+    }else if(k==='sketch'){
+      c.rotate(.14);c.fillStyle='#ad6b3a';c.fillRect(-13,-22,26,28);
+      c.fillStyle='#fff5da';c.fillRect(-11,-20,22,24);
+      line('#33435d',1.4,-9,0,-4,-11,2,-4,6,-9,10,0);
+      line('#df9226',2.8,7*sin(t*6),-6,16+7*sin(t*6),-18);
+    }else if(k==='drone'){
+      c.translate(dir*16+14*sin(t*3),-32-7*sin(5*t));
+      line('#394454',3,-12,0,12,0);dot('#ac1929',0,0,7,5);dot('#a6faff',1,0,3);
+      for(const s of [-1,1])dot('#899bae',s*12,-3,5+4*sin(35*t),1.3);
+    }else{
+      const gold=k==='sunbeam'||k==='sparks',color=gold?'#ffac26':'#34badd';
+      c.translate(dir*9,-21+4*sin(t*4));light(0,0,23,color);
+      if(k==='planet'||k==='sunbeam'){
+        dot(color,0,0,10);
+        if(k==='planet'){c.beginPath();c.ellipse(0,0,20,4,-.4,0,tau);c.strokeStyle='#75cfe8';c.lineWidth=2;c.stroke()}
+        else for(let i=0;i<9;i++){c.rotate(tau/9);line('#ffc84f',2,0,13,0,18+3*sin(t*5))}
+      }else for(let i=0;i<6;i++){
+        const r=k==='sparks'?32*((t+i/6)%1):18;
+        const u=r*cos(t*3+i*tau/6),v=r*sin(t*3+i*tau/6)*(k==='orbit'?.43:1);
+        dot(color,u,v,3);if(k==='stars')line('#87d3ff',1,u,v,0,0);
+      }
+    }
+    c.restore()
+  }
   function plan(a){
-    if(a.kind==='patrol'){begin(a,'rest',range(2.45,3.16));a.side=a.x<0?1:-1;return}
+    if(a.ledge){
+      const b=platform(a),node=a.ledge;
+      if(a.kind==='swing'){
+        begin(a,'walk',.65+(b.right-b.left)*space/92,a.side>0?b.right:b.left);
+        a.ledge=node;
+      }else{
+        travel(a,'swing',destination(a,true));
+        a.startLift=b.lift/(ground/size-119);
+        a.peak=min(1,a.startLift+.14);
+        a.anchors.forEach(h=>h.y=min(1,a.peak+.1));
+      }
+      return;
+    }
+    if(!a.id&&time>=nextVisit){visitLedge(a);return}
+    if(a.kind==='patrol'){begin(a,'rayWait',2);return}
+    if(a.kind==='rays'){begin(a,'rest',2.6);return}
     if(a.kind==='rest'){
       if(greetNeighbor(a))return;
       a.side=a.dir;begin(a,'salute',2.45);return;
@@ -272,7 +360,8 @@ function createBattle(){
       return;
     }
     const choices=[['snap','rope','stretch'],['claws','read','stretch'],['scan','hover','repair'],['throw','rope','salute'],['salute','stretch','read'],['stretch','rope','salute']][a.id];
-    const list=[...choices,'watch'];
+    const personal=hobbies[a.id];
+    const list=[...personal,...personal,...choices,'watch'];
     if(rain&&!special())list.push('umbrella');
     const kind=choose(list.filter(k=>!a.history.includes(k)&&!cast.some(b=>b.kind===k)));
     if(!kind){begin(a,'watch',1.4);return}
@@ -284,7 +373,7 @@ function createBattle(){
     if(time<meetAt||cast.some(p=>p.kind==='ready'||p.kind==='rest'||(p.kind==='patrol'&&p.length-p.age<1.45)))return;
     meetAt=time+.55;
     // Pick nearby, unoccupied partners. A passing character can keep walking.
-    const free=cast.filter(a=>a.kind!=='patrol'&&a.kind!=='rest'&&(a.id<4||time<launchAt-2)&&!a.partner&&a.lift<2&&a.pace<.28&&(a.length-a.age<.48||a.age<.28||a.kind==='watch'));
+    const free=cast.filter(a=>!['rays','rayWait'].includes(a.kind)&&!a.ledge&&a!==guest&&a.kind!=='patrol'&&a.kind!=='rest'&&(a.id<4||time<launchAt-2)&&!a.partner&&a.lift<2&&a.pace<.28&&(a.length-a.age<.48||a.age<.28||a.kind==='watch'));
     for(const a of free){
       const b=free.find(b=>b!==a&&abs(b.x-a.x)*space>66&&abs(b.x-a.x)*space<560);
       if(!b)continue;
@@ -314,11 +403,41 @@ function createBattle(){
     // During high crossings leave most sideways travel to the crest, clear of the copy.
     const travelPhase=k==='swing'?mix(u,ease(clamp((u-.21)/.6)),a.peak*.7):u;
     a.x=mix(a.from,a.to,travelPhase);
+    if(a===guest){
+      const clock=time%24;
+      const table=131/space;
+      a.x=mix(a.from,table,ramp(clock,.05,3.45))+parade(clock)/space;
+      a.to=a.x;
+      a.side=clock<3.4?Math.sign(table-a.from)||-1:-1;
+    }
     if(k==='swing'&&a.waypoint){
       const mid=a.waypoint.x;
       a.x=u<.53?mix(a.from,mid,ease(u/.53)):mix(mid,a.to,ease((u-.53)/.47));
     }
-    const delta=abs(a.x-old)*space;
+    const ledge=a.ledge&&platform(a);
+    if(ledge){
+      const end=a.side>0?ledge.right:ledge.left;
+      a.to=k==='walk'?end:ledge.left+ledge.right-end;
+      a.x=mix(k==='walk'?ledge.left+ledge.right-end:a.from,a.to,u);
+      if(k==='swing')Object.assign(a.anchors[0],{x:a.to,y:ledge.lift*size/ground});
+    }
+    const prevDepth=a.depth;
+    // Stagger in depth while crossing, then return to the foot path.
+    let lane=5*sin(a.x*5+a.offset);
+    for(const b of cast)if(b!==a){
+      const near=1-ramp(abs(b.x-a.x)*space,32,125);
+      lane+=(a.id>b.id?15:-15)*near*(1-b.air||0)
+    }
+    const nearTable=1-ramp(abs(a.x*space-parade(time%24)-25),157,242);
+    a.depth=mix(a.depth,a===guest?13:clamp(lane,-15,15)-nearTable*102,1-exp(-dt*9));
+    if(ledge)a.depth=k==='walk'?0:a.takeoffDepth*(1-ease(u));
+    if(k==='rays'){
+      const u=ramp(t,0,1.12);
+      a.x=mix(a.from,a.to,u);
+      a.depth=mix(prevDepth,-153,u);
+    }
+    const dx=(a.x-old)*space,dz=(a.depth-prevDepth)/depthScale;
+    const delta=hypot(dx,dz);
     const speed=dt?delta/dt:0;
     const run=ramp(speed,82,188);
     a.pace=mix(a.pace,aerial?0:ramp(speed,0,65),1-exp(-dt*17));
@@ -339,6 +458,10 @@ function createBattle(){
         a.lift=mix(a.startLift*ceiling,peak,climb)*fall;
         if(a.startLift)a.air=max(a.air,1-ramp(t,.35,.87));
       }
+    }
+    if(ledge){
+      a.lift=k==='walk'?ledge.lift:ledge.lift*ease(u)+sin(PI*u)**2*min(85,ledge.lift*.35);
+      if(k==='swing')a.air=pulse(t,.29,.65,L-.67,L-.28);
     }
     if(k==='hover')a.lift=(46+6*sin(t*3))*a.power;
     if(k==='rope'){
@@ -369,15 +492,29 @@ function createBattle(){
       focus=mix(focus,look*1.37,moving?.23:.87);
       if(!moving&&!peer)facing=mix(facing,.85*look,.61);
     }
-    a.gaze=mix(a.gaze,focus,1-exp(-dt*10));
-    a.yaw=mix(a.yaw,facing,1-exp(-dt*(moving?6.7:4.6)));
-    // Stagger in depth while crossing, then return to the foot path.
-    let lane=5*sin(a.x*5+a.offset);
-    for(const b of cast)if(b!==a){
-      const near=1-ramp(abs(b.x-a.x)*space,32,125);
-      lane+=(a.id>b.id?15:-15)*near*(1-b.air||0)
+    if(a===guest){
+      const join=ramp(time%24,10.8,12.4);
+      facing=mix(facing,-1.04+.85*join,ramp(time%24,2.85,3.85));
+      focus=mix(facing,-1.35,.54);
     }
-    a.depth=mix(a.depth,clamp(lane,-15,15),1-exp(-dt*6));
+    // Follow the ground-plane tangent, taking the short turn across ±pi.
+    const wrap=v=>atan2(sin(v),cos(v));
+    if(k==='rays'&&t>=1.12){
+      a.dir=a.to<0?1:-1;
+      a.yaw+=wrap(a.dir*1.02-a.yaw)*(1-exp(-dt*10));a.gaze=a.dir*1.47;return;
+    }
+    if(!aerial&&speed>1){
+      a.yaw=atan2(dx,dz);
+      a.gaze=a.yaw;
+      if(abs(dx)>.001)a.dir=Math.sign(dx);
+      return;
+    }
+
+    facing=a.yaw+wrap(facing-a.yaw);
+    a.gaze+=wrap(focus-a.gaze)*(1-exp(-dt*(!aerial&&speed>6?18:10)));
+    a.yaw=wrap(mix(a.yaw,facing,1-exp(-dt*(!aerial&&speed>6?15:moving?6.7:4.6))));
+    a.gaze=a.yaw+wrap(a.gaze-a.yaw);
+
   }
 
   // A critically damped follow-through. Hands settle later than shoulders.
@@ -484,7 +621,7 @@ function createBattle(){
     const gaze=follow(a,'neck',clamp(a.gaze-yaw-.78*twist,-.66,.66),24);
     const aimPitch=web?atan2(Y-84-web.target[1],abs(web.target[0]-X)+18):0;
     const friend=listener(a);
-    const listen=friend?atan2(friend.lift-a.lift,abs(friend.x-x)*space+40):0;
+    const listen=friend?atan2((friend.lift||0)-a.lift,abs(friend.x-x)*space+40):0;
     const speaking=chat?.speaker===a?chat.alpha:0;
     const nod=follow(a,'nod',-.68*lean-.86*pitchBody-.98*upward+.33*rest+.34*read+.24*scan+.19*claws-.33*aimPitch*(web?.amount||0)
       -.42*listen+.05*speaking*sin(time*11)-.31*abs(trade)-.19*stretch+.022*breathing+.019*pace*cos(2*gait),15);
@@ -517,6 +654,12 @@ function createBattle(){
       }
       if(lead&&['ready','salute','watch','plane'].includes(k)){
         reach(.68*speaking,-.38,-1.19+.17*sin(time*8),.36,.18,-.21);
+      }
+      if(hobbies[id].includes(k)){
+        const high=k==='photo'||k==='coffee', toss=k==='apple'||k==='ball';
+        const dip=toss?.32*cos(t*tau*1.32):.13*sin(t*5);
+        if(lead)reach(p,high?-.84:k==='yoyo'?-.38:-.64+dip,high?-1.65-.22*wave:-.89,.32,.15);
+        else if(k==='photo'||k==='sketch')reach(p,-.72,-1.19+dip,.09,.68);
       }
       if(flying)reach(max(air,k==='hover'?p:0),.31,-.25,.39,0,-.34);
       if(patrol){
@@ -551,6 +694,11 @@ function createBattle(){
       reach(ropes,.03+.22*wave,-.62,.45,.09,wave*.24);
       reach(stretch,-2.73,-.34,.34+.23*wave,.14);
       reach(scare,-.9,-1.26,.36);
+      if(a===guest&&s<0&&round%2===0){
+        const clock=time%24;
+        reach(pulse(clock,4,5,9.2,10),-.84,-.87-.96*pulse(clock,6.2,7,8,9),.18,.12);
+        reach(pulse(clock,11,12.45,23,24),.02,-.24,.83,.03);
+      }
       const shoulderX=shoulder*s;
       const lift=follow(a,'raise'+s,.13*max(0,-upper-1.65)+.051*amplitude*s*sin(gait),19);
       const sh=follow(a,'arm'+s,upper,pace>.2?48:24);
@@ -597,6 +745,26 @@ function createBattle(){
   // Short exchanges are tied to what the speakers are actually doing.
   let chat=null, nextChat=.15, lastTopic='';
   const topics={
+    rays:[['准备好了吗？','光线对练，开始！'],['这次谁先收手？','一起倒数吧！']],
+    photo:[['看镜头，三二一！','我刚才眨眼了！'],['合个影吧？','等我摆个姿势！']],
+    yoyo:[['蛛丝也能玩悠悠球！','别缠到鞋带啦。'],['想学这招吗？','先教我怎么收线！']],
+    apple:[['苹果，接好了！','我想吃兔子形的。'],['要不要分一半？','留着煮果茶吧！']],
+    coffee:[['终于能喝口热的了。','闻着好香！'],['今天不加糖。','给我也来一杯！']],
+    drone:[['小家伙，试飞！','它在跟着我哎。'],['航拍准备好了。','拍张大合照吧！']],
+    planet:[['看看我的口袋星球。','上面有家披萨店吗？'],['轨道稳定了。','好像一颗玻璃糖。']],
+    ball:[['来场投篮比赛？','我来当裁判！'],['谁想练习接球？','这次别用盾牌！']],
+    sketch:[['画一张今天的风景。','把我也画进去！'],['当我两秒模特？','这个姿势怎么样？']],
+    sunbeam:[['接住这点阳光。','手心暖起来了！'],['攒够光就出发。','带我去兜风吧！']],
+    stars:[['猜猜这是什么星座？','火锅座！'],['看这颗最亮的星。','那是回家的方向？']],
+    orbit:[['看我的光环！','像个小呼啦圈。'],['再转快一点？','我都看晕了！']],
+    sparks:[['来点迷你烟花！','再放一朵！'],['许个愿吧。','希望明天也能见面！']],
+    magic:[['瞧俺老孙的桃！','留一口给俺！'],['仙桃会飞，信不信？','飞到我碗里吧！']],
+    music:[['听我吹个小调。','俺来打拍子！'],['猜猜这首歌？','慢点，我跟不上啦！']],
+    honey:[['这罐蜂蜜可甜了！','分我一勺呗！'],['谁动了俺的蜂蜜？','你嘴边还沾着呢！']],
+    train:[['小火车要开啦！','等等我呀！'],['下一站去哪儿？','花果山！'],['车票检查一下！','能用蜂蜜换吗？']],
+    walk:[['去那边看看？','一起走吧。'],['这里风真舒服。','慢点，等等我！']],
+    run:[['看谁先到！','你又抢跑啦！'],['跟得上吗？','我才刚热身！']],
+    patrol:[['云上见！','比比谁飞得高！'],['地面听得见吗？','听见啦，注意风向！']],
     rest:[['呼……歇一会儿吧。','来这边坐坐！'],['飞得有点累了。','先喘口气吧。']],
     hello:[['嗨，好久不见！','来一起玩吧！'],['这边！','看到你啦！']],
     beam:[['盾借我测试一下？','功率调低点！'],['这回能挡住吗？','试试看。']],
@@ -619,19 +787,36 @@ function createBattle(){
     if(!chat)return null;
     return chat.a===a?chat.b:chat.b===a?chat.a:null;
   }
+  const previousLine=new Map();
+  function say(a,b,key){
+    const pool=topics[key],lines=choose(pool.filter(pair=>pool.length===1||pair!==previousLine.get(key)));
+    previousLine.set(key,lines);lastTopic=key;
+    chat={a,b,start:time,lines};nextChat=time+range(3.95,4.6);
+  }
   function converse(){
     if(!time)return;
-    if(!chat&&time>=nextChat){
-      const options=cast.filter(a=>topics[a.kind]&&a.kind!==lastTopic&&a.age<1.3&&
-        (a.kind!=='beam'||a.id===2));
-      const a=options.find(a=>a.kind==='rest')||options.find(a=>a.partner)||options[0];
-      if(!a)return;
-      const b=a.partner||cast.filter(b=>b!==a&&!b.partner&&b.kind!=='patrol'&&(a.id<4||b.id<4))
-        .sort((l,r)=>abs(l.x-a.x)-abs(r.x-a.x))[0];
-      if(!b)return;
-      lastTopic=a.kind;
-      chat={a,b,start:time,lines:nextChat<1?topics[a.kind][0]:choose(topics[a.kind])};
-      nextChat=time+range(4.98,6.28);
+    const t=time%24;
+    if(rig.active&&round%2===1&&t<10.8){
+      const i=Math.floor(t/3.6),start=round*24+i*3.6;
+      if(time-start>=3.54){chat=null;return}
+      if(!chat||chat.start!==start){
+        say(friends[i],friends[(i+1)%3],['magic','music','honey'][i]);
+        chat.start=start;
+      }
+    }else if(!chat&&time>=nextChat){
+      if(rig.active&&round%2===0&&guest&&t>.4&&t<8.3)return;
+      if(rig.active&&t>13&&t<18&&lastTopic!=='train'){
+        say(choose(friends),guest||cast[0],'train');
+      }else{
+        const options=cast.filter(a=>topics[a.kind]&&a.kind!==lastTopic&&a.age<1.3&&
+          (a.kind!=='beam'||a.id===2));
+        const a=options.find(a=>a.kind==='rays')||options.find(a=>hobbies[a.id].includes(a.kind))||options.find(a=>a.kind==='rest')||options.find(a=>a.partner)||options[0];
+        if(!a)return;
+        const b=(a.kind==='rays'?cast[9-a.id]:a.partner)||cast.filter(b=>b!==guest&&b!==a&&!b.partner&&b.kind!=='patrol'&&(a.id<4||b.id<4))
+          .sort((l,r)=>abs(l.x-a.x)-abs(r.x-a.x))[0];
+        if(!b)return;
+        say(a,b,a.kind);
+      }
     }
     if(!chat)return;
     const age=time-chat.start,reply=age>=1.77;
@@ -680,6 +865,7 @@ function createBattle(){
   }
   function shadow(a){
     const x=a.x*space,y=a.depth,light=modePicker.value==='sun'?1:.43;
+    if(a.ledge&&a.kind==="walk")return;
     const altitude=1/(1+a.lift*.032);
     const reach=light*(1+min(1,a.lift/90));
     shade(x-12*reach,y+1,41+14*(1-altitude),7.5,.17*altitude);
@@ -812,44 +998,404 @@ function createBattle(){
     c.restore()
   }
 
+  // Reserve one free actor for a meal and keep the same partner for the parade.
+  let guest=null,lastGuest=-1,round=-1;
+  function parade(t){
+    return min(310,space*.5-184)*(pulse(t,13,16,16,21)-pulse(t,16,21,21,24));
+  }
+  function invite(){
+    if(!rig.active||round===Math.floor(time/24))return;
+    round=Math.floor(time/24);
+    if(guest?.kind==='dinner')begin(guest,'watch',1.2);
+    const options=cast.filter(a=>a.id>0&&!['rays','rayWait'].includes(a.kind)&&!a.partner&&a.lift<3&&!['ready','patrol','rest'].includes(a.kind)
+      &&(a.id<4||launchAt-time>20));
+    guest=options.find(a=>a.id!==lastGuest)||options[0];
+    if(!guest)return;
+    lastGuest=guest.id;
+    begin(guest,'dinner',24-time%24,131/space);
+  }
+  const friends=[8,7,6].map(id=>({id,data:new Float32Array(272),hands:[]}));
+  function party(){
+    if(!rig.active)return;
+    const t=time%24,center=parade(t);
+    const solo=round%2===1;
+    const train=pulse(t,11,12.5,23,24),cook=solo?0:pulse(t,3.1,3.69,10,10.65);
+    const floor=13;
+    const places=[-59,0,69];
+    const step=center*.119;
+    const pull=solo?0:pulse(t,.27,1,2.13,2.66),blow=ramp(t,1.1,1.65);
+    const monkey=friends[0];
+    for(const [i,a] of friends.entries()){
+      const sheep=i===1,ape=!i;
+      const H=[5.143,3.308,4.69][i],W=[.862,1.016,1.91][i];
+      const x=center+mix((i-1)*64,places[i],train);
+      const wave=sin(step+i*1.1),bob=train*abs(wave)*4;
+      const activity=solo?pulse(t-i*3.6,0,.42,3.1,3.58):0;
+      a.activity=activity;
+      const y=floor-bob-(sheep?8:0)-activity*(sheep?5:2)*abs(sin(t*5));
+      const velocity=parade(t+.01)-parade(t-.01);
+      const yaw=a.yaw=abs(velocity)>.001?Math.sign(velocity)*PI/2:(1-i)*.54*(1-train);
+      a.x=x/space;a.depth=floor-(sheep?8:0);
+      const base=ry(yaw),bones=[base];
+      const dip=sin((t-i*.62)*3)*cook;
+      const head=chain(base,pivot(0,H+.2,0,ry(.17*sin(t*2+i)+train*.52*cos(t*.82)),rx(.12*cook+.099*dip),rz(.06*sin(t*3+i))));
+      bones[1]=head;
+      const projectPoint=(m,...v)=>{const [dx,dy]=project(m,...v);return [x+dx,y+dy]};
+      a.mouth=projectPoint(head,0,[6,4.6,5.48][i],[1.19,1.7,2.1][i]);
+      a.ear=projectPoint(head,1,6.29,.27);
+      a.eat=cook*(.5+.5*dip);
+      for(const s of [-1,1]){
+        const r=s>0?1:0,hip=[2.66,1.77,2.19][i];
+        bones[2+r]=chain(base,move(0,max(0,s*wave)*train*.34,0),pivot(0,hip,0,rx(s*wave*train*.48*Math.sign(velocity))));
+        const joined=!!(i+s>=0&&i+s<3);
+        const up=ape&&s===1?pull:0;
+        const serve=(i===2?s<0:s>0)?cook:0;
+        const angle=mix(.23+.12*sin(t*3+i)+serve*.72,joined?PI/2+(sheep?.23:-.23):.87+.47*wave,train);
+        const offer=guest&&i===2&&s===1?pulse(t,3.75,4.9,6,6.75)+train:0;
+        const arm=chain(base,pivot(s*W,H,0,rz(s*mix(mix(angle,.09,up),1.58,offer)),rx(-.23-serve*(1.45+.61*dip)-up*(2.54-.63*blow)-offer*.25)));
+        if(activity&&(r||sheep)){
+          arm.set(chain(base,pivot(s*W,H,0,rz(s*(.3+.15*sin(t*5))),rx(-.23-activity*((ape?1.18:1.82)+.3*sin(t*6))))));
+        }
+        if(joined&&abs(velocity)>.001){
+          const forward=s*Math.sign(velocity);
+          arm.set(chain(base,pivot(s*W,H,0,rx(-forward*1.48),rz(-s*.24))));
+        }
+        bones[4+r]=arm;
+        a.hands[r]=projectPoint(arm,s*W,H-2.112,0);
+        if(ape&&r){
+          const staff=1-pulse(t,0,.39,23.48,24);
+          const scale=move(0,0,0);scale[0]=scale[5]=scale[10]=staff;
+          bones[6]=chain(arm,pivot(W,H-2.112,0,ry(.83),rx(1.04),scale))
+        }
+      }
+      a.data.fill(0);bones.forEach((b,n)=>a.data.set(b,n*16));
+      shade(x,floor-(sheep?8:0),sheep?25:32,5,.23-.022*bob);
+      rig.clearDepth();
+      const k=ratio*size/unit;
+      rig.paint(a.id,2*((space/2+x)*k)/view.width-1,1-2*(view.height+(y-34)*k)/view.height,20*k/view.width,20*k/view.height,a.data);
+    }
+  }
+  function meal(){
+    if(!rig.active)return;
+    const t=time%24,m=friends[0],pot=pulse(t,3,3.49,10.03,10.62);
+    const [mx,my]=m.mouth;
+    if(round%2===1){
+      friends.forEach((a,i)=>{
+        if(!a.activity)return;
+        c.save();c.translate(...a.hands[1]);c.scale(a.activity,a.activity);
+        if(i===0){
+          c.translate(3,-10-31*abs(sin(t*4)));dot('#ff9984',0,0,9,10);
+          dot('#68b457',6,-9,6,3);light(0,0,15,'#ffd26b');
+        }else if(i===1){
+          line('#a56232',4,-13,0,18,-5);
+          c.fillStyle=night?'#ffd870':'#3478a2';c.font='bold 19px system-ui';
+          for(let j=0;j<3;j++){const q=(t+j/3)%1;c.globalAlpha=1-q;c.fillText('♪',12+q*26,-10-q*35)}
+        }else{
+          dot('#be7025',5,-6,10,11);dot('#f8be41',5,-6,10,5);line('#834021',4,-3,-16,13,-16);
+        }
+        c.restore()
+      });
+      return;
+    }
+    const groundShift=111;
+    if(guest&&t>3.6&&t<9.8){
+      const bear=friends[2],hand=guest.hands[0],pass=ramp(t,4.84,5.61);
+      const bx=mix(bear.hands[1][0],hand[0],pass),by=mix(bear.hands[1][1],hand[1],pass)-3;
+      c.save();c.translate(bx,by);const pop=pulse(t,3.6,4.1,9.23,9.8);c.scale(pop,pop);
+      shape('#397bad','M-10 -5H10Q8 5 0 4Q-8 5 -10 -5');dot('#ffae42',0,-5,10,3);
+      c.restore();
+      const reply=t>6.1;
+      const [px,py]=(reply?guest:bear).mouth;
+      c.save();c.globalAlpha=pulse(t,3.88,4.18,5.84,6.1)+pulse(t,6.1,6.36,7.97,8.21);
+      c.translate(reply?px+14:px-51,py-(reply?35:67));c.fillStyle='#222938';c.beginPath();c.roundRect(0,0,99,28,14);c.fill();
+      c.beginPath();c.moveTo(reply?0:51,reply?35:42);c.lineTo(reply?9:46,23);c.lineTo(reply?20:56,23);c.fill();
+      c.fillStyle='white';c.font='500 15px system-ui';c.textAlign='center';
+      c.fillText(reply?'好烫！好香！':'给你一碗！',49,19);c.restore();
+    }
+    c.save();
+    if(t>.91&&t<3.36){
+      const lift=ramp(t,.91,1.72),flight=ramp(t,1.91,3.15);
+      const x=mix(mix(m.ear[0],mx+7,lift),0,flight);
+      const y=mix(mix(m.ear[1],my,lift),groundShift-112,flight)-17*sin(PI*flight);
+      c.save();c.translate(x,y);c.rotate(.66+flight*7);
+      c.beginPath();c.moveTo(-2,-9);c.quadraticCurveTo(5,-4,0,8);
+      c.lineWidth=2.1;c.strokeStyle='#cd861f';c.stroke();
+      for(let j=0;j<5;j++)dot('#ffba25',9*cos(j*3+t*9),10*sin(j*3+t*9),1.38);
+      c.restore();
+      if(t>1.82&&t<2.37)for(let i=-1;i<2;i++)line('#91b6c4',1.4,mx+4,my+3*i,mx+11+24*(t-1.82),my+7*i);
+    }
+    if(pot){
+      c.save();c.translate(0,groundShift-94);const pop=pot+.17*pulse(t,3.22,3.49,3.49,3.86);c.scale(pop,pop);
+      dot('#271d23',0,-2,22,5);
+      for(let i=-2;i<=2;i++)dot('#ffb327',i*6,-7,3,5+sin(t*14+i));
+      for(const s of [-1,1])dot('#915331',s*26,-19,6,3);
+      shape('#ad5028','M-26 -23Q-25 0 0 -5Q25 0 26 -23Z');
+      dot('#fcb646',0,-23,27,9);dot('#d53815',0,-23,24,7);
+      for(let i=0;i<11;i++)dot(['#ffdf96','#72ac38','#f67e37'][i%3],19*cos(i*2.41),-23+4*sin(i*2.41+t),2.7,1.9);
+      for(let i=0;i<6;i++){
+        const q=(t*.72+i/6)%1;c.globalAlpha=(1-q)*.86;
+        dot('#fffcf1',sin(t*4+i)*13,-27-23*q,2+3*q,3+4*q);
+      }
+      c.restore();
+      for(const [i,a] of friends.entries()){
+        const [x,y]=a.hands[i===2?0:1];
+        const tx=mix((i-1)*13,a.mouth[0]+(1-i)*4,a.eat),ty=mix(groundShift-117,a.mouth[1]+3,a.eat);
+        for(const s of [-1,1])line('#753d20',1.65,x+s*2,y+s*2.4,tx,ty+s);
+        dot(i===2?'#69ad40':'#f09852',tx,ty,3.6,3);
+      }
+    }
+    if(t>1.93&&t<3.53){
+      c.fillStyle='#a95113';c.font='bold 17px system-ui';c.fillText('变！',mx+14,my-12)
+    }
+    c.restore()
+  }
+  // Ground coordinates are X and Z. Screen Y foreshortens Z.
+  const depthScale=.52;
+  let dance=null,partyAt=24;
+  function gather(){
+    chat=null;guest=null;
+    const group=[...cast,...friends];
+    for(const a of group){
+      if(a.id<6)begin(a,'circle',15);
+      a.origin=[a.x,a.depth,a.lift||0];
+      a.age=0;a.air=0;a.power=0;a.hop=0;
+      a.step ||= 0;
+    }
+    // Assign adjacent places by bearing, keeping the approach paths short.
+    group.sort((a,b)=>atan2(a.depth+49,a.x*space)-atan2(b.depth+49,b.x*space));
+    dance={group,t:0};
+  }
+  function danceStep(dt){
+    const {group}=dance,t=dance.t+=dt;
+    const join=ramp(t,0,3.6),leave=ramp(t,11.6,15);
+    const turn=tau*progress(t-4,7.2);
+    group.forEach((a,i)=>{
+      const angle=i*tau/9-PI+turn;
+      const [x,d,l]=a.origin;
+      const oldX=a.x,oldY=a.depth;
+      const out=a.id<6?(i-4)*min(.1,95/space):x;
+      a.x=mix(mix(x,68*cos(angle)/space,join),out,leave);
+      a.depth=mix(mix(d,-49+68*depthScale*sin(angle),join),a.id<6?-102:d,leave);
+      a.lift=l*(1-ramp(t,0,2.4));
+      a.air=l>0?1-ramp(t,1.6,2.4):0;
+      const dx=(a.x-oldX)*space,dz=(a.depth-oldY)/depthScale;
+      const dist=hypot(dx,dz),speed=dt?dist/dt:0;
+      a.age=t;a.pace=ramp(speed,0,45);a.run=ramp(speed,85,190);
+      a.stride=mix(6.15,10.2,a.run);
+      a.step+=dist/(a.id<6?10*a.stride:38);
+      const heading=atan2(-sin(angle),cos(angle));
+      if(speed>1)a.yaw=atan2(dx,dz);
+      if(t>=3.6&&t<=11.6)a.yaw=heading;
+      a.gaze=a.yaw;a.dir=sin(a.yaw)<0?-1:1;
+      if(a.id<6)pose(a);
+      else{
+        const j=8-a.id,H=[5.143,3.308,4.69][j],hip=[2.66,1.77,2.19][j];
+        const base=ry(a.yaw),wave=sin(tau*a.step)*a.pace;
+        a.data.fill(0);a.data.set(base);a.data.set(chain(base,pivot(0,H,0,rx(.09*wave))),16);
+        for(let r=0;r<2;r++){
+          const s=2*r-1;
+          a.data.set(chain(base,pivot(0,hip,0,rx(s*wave*.54))),(2+r)*16);
+          a.data.set(chain(base,pivot(0,H,0,rx(-s*wave*.35))),(4+r)*16);
+        }
+      }
+    });
+    const hold=pulse(t,3.58,3.99,11.21,11.58);
+    if(hold)group.forEach((a,i)=>{
+      const id=a.id,human=id<6;
+      const H=[7.13,7.13,7.13,7.13,7.13,7.13,4.69,3.308,5.143][id];
+      const W=[1.21,1.54,1.39,1.36,1.194,1.222,1.91,1.016,.862][id];
+      // Match both hands at one shared point halfway between neighbours.
+      for(let r=0;r<2;r++){
+        const s=2*r-1,b=group[(i+s+9)%9],sx=s*W;
+        const joint=chain(a.data.subarray(0,16),move(sx,H,0));
+        const x=(b.x-a.x)*space/20-joint[12];
+        const z=(b.depth-a.depth)/(20*depthScale)-joint[14];
+        const y=(id===7||b.id===7?4.7:5.45)+.22*sin(t*4)-joint[13];
+        const scale=move(0,0,0);
+        scale[5]=hypot(x,y,z)/(human?3.01:2.112);
+        const arm=chain(move(joint[12],joint[13],joint[14]),ry(atan2(-x,-z)),rx(atan2(hypot(x,z),-y)),scale,move(-sx,-H,0));
+        for(const n of human?[8+2*r,9+2*r,13+r]:[4+r]){
+          for(let j=0;j<16;j++)a.data[n*16+j]=mix(a.data[n*16+j],arm[j],hold);
+        }
+      }
+      if(id===3)a.data.fill(0,192,208);
+    });
+    // Match the limb projection to the floor while the chain is linked.
+    for(const a of group){
+      for(let j=0;j<a.data.length;j+=4)a.data[j+1]-=(depthScale-.041)*hold*a.data[j+2];
+    }
+    if(t>=15){
+      dance=null;launchAt=time+3;nextVisit=time+1;
+      for(const a of cast)begin(a,'watch',range(.5,1.4));
+    }
+    return group;
+  }
+  const kids=[9,10,11].map(id=>({id,data:new Float32Array(272)}));
+  function playKids(){
+    const t=time%16, span=min(395,space*.39);
+    for(const a of kids){
+      const dragon=a.id===9,lotus=a.id===11;
+      const fire=a.id===10?pulse(t,2.4,3.1,5.1,5.65):0;
+      const glide=lotus?pulse(t,.6,2.4,14.2,15.9):0;
+      const hop=dragon?pulse(t,1,2,6,7)*abs(sin(4*t)):0;
+      const phase=tau*t/16;
+      const x=lotus?-span*cos(phase):dragon?span*.79+26*sin(phase*2):-span*.84+24*cos(phase);
+      a.x=x/space;a.depth=lotus?-24:dragon?-67:-87;
+      a.lift=lotus?glide*(99+32*sin(phase*3)):hop*23;
+      a.fire=fire;a.glide=glide;
+      const yaw=lotus?atan2(sin(phase),.43*cos(phase)):dragon?-.42+.3*cos(phase*2):.48+fire*.84;
+      const base=chain(ry(yaw),pivot(0,1.7,0,rx(.14*glide-.17*hop+.12*fire)));
+      const head=chain(base,pivot(0,3.98,0,rx(-.26*fire+.09*sin(t*4)),rz(.14*sin(3*t)*(1-fire))));
+      const q=project(head,0,4.34,1.28);
+      a.mouth=[x+q[0],a.depth-a.lift+q[1]];
+      a.data.set(base);a.data.set(head,16);
+      for(let i=0;i<2;i++){
+        const s=i*2-1,step=s*sin(5*t)*.23;
+        a.data.set(chain(base,pivot(s*.59,1.7,0,rx(step*(1-glide)+s*glide*.37),rz(.1*s))),16*(2+i));
+        a.data.set(chain(base,pivot(s*(dragon?1.26:.97),3.49,0,
+          rz(s*(.26+glide*1.07+fire*.52+hop*.63)),rx(dragon?-1.4+.65*sin(6*t+i):-.35-step-.62*fire))),16*(4+i));
+      }
+    }
+  }
+  function kidEffects(){
+    const [,boy,n]=kids;
+    const [x,y]=boy.mouth;
+    if(boy.fire){
+      c.save();c.translate(x,y);c.rotate(-.22);c.scale(boy.fire,boy.fire);
+      for(let i=0;i<9;i++){
+        const v=sin(i*13+time*17),length=78+22*cos(i*5+time*13);
+        c.fillStyle=i<5?'#ff7125':'#ffdc49';c.beginPath();c.moveTo(0,0);
+        c.quadraticCurveTo(55,19*v,length,17*v-8);c.quadraticCurveTo(49,-6*v,0,0);c.fill();
+      }
+      for(let i=0;i<32;i++){
+        const q=(time*1.85+i/32)%1,r=1+10*sin(PI*q);
+        c.globalAlpha=(1-q)*.65;
+        dot(q>.55?'#ff5420':'#ffae16',q*108,r*sin(i*17+time*6)*.65,r*1.36,r);
+        dot('#fff6ac',q*74,r*sin(i*17)*.3,r*.7,r*.46);
+      }
+      c.restore();
+    }
+    c.save();c.translate(n.x*space,n.depth-n.lift);
+    c.rotate(.13*sin(time*2));
+    for(const [width,color] of [[6,'#b95108'],[4,'#ffbe24'],[1.7,'#fff9a6']]){
+      c.beginPath();c.ellipse(0,0,29,7,0,0,tau);c.strokeStyle=color;c.lineWidth=width;c.stroke();
+    }
+    for(let i=0;i<9;i++){
+      const u=(time*2+i/9)%1;
+      c.globalAlpha=n.glide*(1-u);
+      dot('#ffb329',-Math.sign(sin(time*tau/16))*u*58,6+sin(i*31)*u*11,2);
+    }
+    c.restore();
+  }
+  // Local -X is the character's anatomical right. Pose the two forearms
+  // independently so the glove meets the elbow without bending the wrist.
+  function rayStance(a){
+    const t=a.age;
+    const lock=pulse(t,2.32,2.91,5.32,5.96);
+    const open=pulse(t,1.54,2.12,2.32,2.91);
+    const cross=a.id===4?pulse(t,1,1.46,1.55,2.12):0;
+    const weight=lock+open+cross;
+    const body=ry(a.yaw);
+    for(let i=0;i<2;i++){
+      const s=i*2-1,w=s*(a.id===4?1.194:1.222),j=8+i*2;
+      const blend=(u,v,z)=>(u*lock+v*open+z*cross)/(weight||1);
+      const elbow=[blend(i?.94:-.74,w+s*1.32,.34*s),blend(i?6.37:6.55,7.13,7.06),blend(i?1.14:1.24,0,1.04)];
+      const end=[blend(i?-.74:-.74,w+s*3.01,-.96*s),blend(i?6.32:8.24,7.13,8.12),blend(i?1.24:1.24,0,i?1.49:1.81)];
+      function segment(start,to,y,len){
+        const [x,h,z]=to.map((v,k)=>v-start[k]);
+        const scale=move(0,0,0);scale[5]=hypot(x,h,z)/len;
+        return chain(body,move(...start),ry(atan2(-x,-z)),rx(atan2(hypot(x,z),-h)),scale,move(-w,-y,0));
+      }
+      if(weight>0){
+        const upper=segment([w,7.13,0],elbow,7.13,1.53);
+        const lower=segment(elbow,end,5.6,1.69);
+        for(const b of [j,j+1,13+i])for(let m=0;m<16;m++){
+          const idx=b*16+m;
+          a.data[idx]=mix(a.data[idx],(b===j?upper:lower)[m],weight);
+        }
+      }
+    }
+    const [dx,dy]=project(body,-.74,7.39,1.24);
+    a.emitter=[a.x*space+dx,a.depth+dy];
+  }
+  function rays(){
+    const [a,b]=cast.slice(4);
+    if(a.kind!=='rays'||b.kind!=='rays')return;
+    const t=a.age,p=pulse(t,2.97,3.29,5,5.26);
+    if(!p)return;
+    const mid=mix(a.emitter[0],b.emitter[0],.5+.075*sin(t*7));
+    c.save();
+    for(const actor of [a,b]){
+      const [x,y]=actor.emitter,end=mix(x,mid,ramp(t,2.97,3.31));
+      const color=actor===a?'#aa84ff':'#30caff';
+      c.globalAlpha=p;light(x,y,9,color);
+      for(let i=-4;i<=4;i++){
+        const v=i*1.85;
+        line(color,3.8,x+(mid>x?4:-4),y+v,end,y+v*.34);
+        line('#f9ffff',1.25,x+(mid>x?4:-4),y+v,end,y+v*.34+sin(time*49+i));
+      }
+    }
+    if(t>3.31)light(mid,a.emitter[1],21+4*sin(time*35),'#fff8c2');
+    c.restore();
+  }
   const skyTiles=[];
   let maskWidth;
   function draw(dt){
     elapsed=dt;
-    time+=dt;
+    if(!dance)time+=dt;
     const W=w*unit,H=h*unit;
-    headroom=hero.getBoundingClientRect().bottom-weather.getBoundingClientRect().bottom;
+    headroom=hero.getBoundingClientRect().bottom-hero.querySelector('nav').getBoundingClientRect().bottom;
     size=min(.82,W/645,max(.45,(headroom-16)/245));
     space=W/size;
-    const band=Math.ceil(252*size/unit);
+    const band=Math.ceil(322*size/unit);
     top=h-band;ground=H-size*34;ratio=min(2,max(1.45,devicePixelRatio))*unit;
     night=document.documentElement.dataset.theme==='dark';
     // Pack a small airborne sprite beside the ground strip in the same GPU pass.
     const k=ratio*size/unit, mainWidth=Math.ceil(w*ratio);
-    const tile=Math.ceil(172*size/unit), width=mainWidth+Math.ceil(3*tile*ratio);
+    const tile=Math.ceil(172*size/unit), width=mainWidth+Math.ceil(4*tile*ratio);
     if(layer.width!==width||layer.height!==Math.ceil(band*ratio)){
       view.width=layer.width=width;
       view.height=layer.height=Math.ceil(band*ratio)
     }
     if(!cast.length)initialize();
+    if(!dance&&rig.active&&time>=partyAt&&friends.every(a=>Number.isFinite(a.x))){
+      partyAt+=48;gather();
+    }
+    if(!dance)invite();
     rig.clear();canopies.length=0;
     c.resetTransform();c.clearRect(0,0,layer.width,layer.height);
     const floorY=layer.height-34*k;
     c.setTransform(k,0,0,k,mainWidth/2,floorY);
     c.lineCap=c.lineJoin='round';
+    const circling=!!dance;
+    let order;
+    skyTiles.length=0;
+    if(circling){
+      order=danceStep(dt).slice().sort((a,b)=>a.depth-b.depth);
+    }else{
     for(const a of cast)a.age+=dt;
     for(const a of cast)if(a.age>=a.length){a.x=a.to;plan(a)}
     for(const a of cast){
       if(!a.data)a.data=new Float32Array(17*16);
       advance(a,dt);
     }
+    if(cast.slice(4).every(a=>a.kind==='rayWait')){
+      const left=cast[4].x<cast[5].x?4:5;
+      for(const a of cast.slice(4))begin(a,'rays',6.2,(a.id===left?-1:1)*min(.27,185/space));
+    }
     if(time>=launchAt&&cast.slice(4).every(a=>a.kind==='watch'&&!a.partner))launch();
     meet();converse();skyTiles.length=0;
-    const order=cast.slice().sort((a,b)=>a.depth-b.depth);
+    order=cast.slice().sort((a,b)=>a.depth-b.depth);
     for(const a of cast)pose(a);
+    }
+    if(rig.active){
+      playKids();
+      order.push(...kids);order.sort((a,b)=>a.depth-b.depth);
+      if(!circling)for(const a of cast.slice(4))if(a.kind==='rays')rayStance(a);
+    }
     for(const a of order){
-      shadow(a);
-      thread(a);
+      if(circling||a.id>=9)shade(a.x*space,a.depth,26,5,.2/(1+a.lift*.04));
+      else{shadow(a);thread(a)}
       const up=(a.id===0||a.id>=4)&&a.lift>74;
       let px=(.5+a.x)*mainWidth,py=floorY+(a.depth-a.lift)*k;
       if(up){
@@ -865,9 +1411,9 @@ function createBattle(){
         flatActor(a.id,0,-48,a.dir,max(a.jab,a.beam),a.pace,0,a.air);c.restore();
       }
     }
-    for(const a of order)extras(a);
-    if(rig.active){c.resetTransform();c.drawImage(view,0,0)}
-    maskWidth=w+3*tile;
+    if(!circling){party();for(const a of cast)extras(a)}
+    if(rig.active){c.save();c.resetTransform();c.drawImage(view,0,0);c.restore();kidEffects();if(!circling){meal();rays();for(const a of cast)pastime(a)}}
+    maskWidth=w+4*tile;
     if(maskCanvas.width!==maskWidth||maskCanvas.height!==band){maskCanvas.width=maskWidth;maskCanvas.height=band}
     if(rain&&!special()){
       reader.clearRect(0,0,maskWidth,band);
@@ -886,7 +1432,7 @@ function createBattle(){
     bubble();
   }
   hero.addEventListener('click',event=>{
-    if(!cast.length||reduced.matches||event.target.closest('button,a,nav,input,summary,h1,p,dialog')||
+    if(dance||!cast.length||reduced.matches||event.target.closest('button,a,nav,input,summary,h1,p,dialog')||
       !getSelection().isCollapsed||event.defaultPrevented)return;
     const box=hero.getBoundingClientRect(),a=cast[0];
     const edge=.5-39/space;

@@ -71,7 +71,7 @@ globalThis.mountGitHubCat=function(host,options={}){
  }
  function update(next){
   o={...o,...next};label.data=o.label??'GitHub'
-  b.style.width=(o.width||186)+'px';b.style.height=(o.buttonHeight||48)+'px'
+  b.style.width=glass&&!o.width?'max-content':(o.width||186)+'px';b.style.height=(o.buttonHeight||48)+'px'
   slot.style.width=slot.style.height=(o.iconSize||18)+'px'
   if(!glass){host.style.height=(o.height||120)+'px';b.disabled=!!o.disabled}
   b.classList.toggle('still',!!(o.reducedMotion??mq.matches));if(b.classList.contains('still')||o.disabled)reset()
