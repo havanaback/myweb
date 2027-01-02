@@ -1244,41 +1244,48 @@ function createBattle(){
   }
   // Three eight-count phrases at 120 BPM, with a staggered middle phrase.
   function dancePose(a,i,beat,weight,sway,wave,jump){
-    const human=a.id<6, small=a.id>=9;
+    const human=a.id<6;
     const H=[7.13,7.13,7.13,7.13,7.13,7.13,4.69,3.308,5.143,3.49,3.49,3.49][a.id];
     const W=[1.21,1.54,1.39,1.36,1.194,1.222,1.91,1.016,.862,1.26,.97,.97][a.id];
     const hip=human?4.42:([2.19,1.77,2.66][a.id-6]??1.7);
-    const accent=pulse(beat,7.5,8.4,15.4,16.2);
-    const finale=ramp(beat,16,17),freeze=ramp(beat,22.4,23.1);
+    const accent=pulse(beat,7.5,8.2,15.6,16.1);
+    const finale=ramp(beat,15.6,16.2),freeze=ramp(beat,21.8,22.2);
+    const snap=x=>Math.tanh(2.8*sin(PI*x));
+    const twist=mix(snap(beat*.5),i%2?1:-1,freeze);
     const bounce=sin(PI*beat)**2*(1-freeze);
-    const lean=weight*(.14*sway+.12*wave*accent);
-    const root=chain(move(0,.16*bounce*weight,0),pivot(0,hip,0,rz(lean)));
+    const shoulder=snap(beat+.12)*(1-freeze);
+    const cross=accent*(1+snap(beat-.12))*.5;
+    const lean=weight*(.24*twist+.1*shoulder+.13*freeze*twist);
+    const root=chain(move(.23*weight*twist,-.14*bounce*weight,0),pivot(0,hip,0,rz(lean)));
+    const chest=pivot(0,hip,0,ry(-weight*.36*twist),rx(weight*(.19*bounce+.2*cross-.17*freeze)));
     function change(n,m){
       const j=n*16;
       a.data.set(chain(root,a.data.subarray(j,j+16),m),j);
     }
-    change(0,ry(0));
-    change(1,pivot(0,H+.5,0,rx(.13*weight*bounce),rz(-.55*lean)));
-    if(human){change(15,ry(0));change(16,ry(0))}
+    change(0,chest);
+    change(1,chain(chest,pivot(0,H+.5,0,rx(weight*(.24*bounce-.23*freeze)),ry(.46*weight*twist),rz(-.72*lean))));
+    if(human){change(15,pivot(0,hip,0,ry(.4*weight*twist)));change(16,chest)}
     for(let r=0;r<2;r++){
       const s=r*2-1;
       const lift=weight*(1-freeze)*max(0,s*sin(PI*beat))**2;
-      const kick=lift*(.44+.43*accent);
-      const leg=pivot(s*(human?.51:.59),hip,0,rz(s*(.24*lift+.35*jump)-lean),rx(-kick));
+      const kick=lift*(.47+.48*finale)+.25*weight*bounce;
+      const leg=pivot(s*(human?.51:.59),hip,0,rz(s*(.34*lift+.13*weight+.22*jump)-lean),rx(-kick));
       if(human){
         const j=2+r*3;
         change(j,leg);
         const shin=chain(leg,pivot(s*.51,2.46,0,rx(kick*.93)));
         change(j+1,shin);change(j+2,shin);
       }else change(2+r,leg);
-      let spread=mix(.94+s*.72*sway,1.55+1.07*wave,accent);
-      spread=mix(spread,1.05+1.35*jump+.42*bounce,finale);
-      spread=mix(spread,s===(i%2?1:-1)?2.55:.42,freeze);
-      const arm=pivot(s*W,H,0,rz(s*weight*spread),rx(-weight*(.34+.22*bounce)));
+      // Shoulder hits, crossed forearms, then a mirrored diagonal finish.
+      let spread=mix(.88+.51*s*twist,1.48-2.22*cross,accent);
+      spread=mix(spread,1.24+s*.92*twist+.22*shoulder,finale);
+      spread=mix(spread,s*twist>0?2.6:.64,freeze);
+      const arm=chain(chest,move(0,s*.14*weight*shoulder,0),pivot(s*W,H,0,
+        rz(s*weight*spread),rx(-weight*(.18+.48*cross+.18*s*cross))));
       if(human){
         const j=8+r*2;
         change(j,arm);
-        const elbow=chain(arm,pivot(s*W,5.81,0,rz(s*.47*weight*(1-jump))));
+        const elbow=chain(arm,pivot(s*W,5.81,0,rx(-weight*(1.18-.94*finale+.32*shoulder)),rz(-s*weight*(.35+.66*cross))));
         change(j+1,elbow);change(13+r,elbow);
       }else change(4+r,arm);
     }
@@ -1293,9 +1300,9 @@ function createBattle(){
       const row=i%2,col=Math.floor(i/2);
       const sway=sin(beat*PI/2)*(1-ramp(beat,22,23));
       const wave=sin((beat-col*.32-row*.55)*PI/2);
-      const jump=weight*pulse(beat,16,16.3,22,22.3)*max(0,sin(PI*(beat-.18)))**2;
-      const stageX=(col-2.5+(row-.5)*.37)*spacing+weight*17*sway;
-      const stageY=row?-115:-3;
+      const jump=weight*pulse(beat,20,20.3,21.8,22)*max(0,sin(PI*(beat-.18)))**2;
+      const stageX=(col-2.5+(row-.5)*.37)*spacing+weight*(19*sway+6*wave*pulse(beat,8,9,14,15));
+      const stageY=(row?-115:-3)+weight*13*cos(PI*beat/2)*pulse(beat,15,16,21,22);
       const [x,d,l]=a.origin;
       const oldX=a.x,oldY=a.depth;
       const out=a.id<6?(i-5.5)*min(.077,85/space):x;
@@ -1303,7 +1310,7 @@ function createBattle(){
       const arrive=ramp(t,-12,-8.5);
       a.x=mix(mix(x,(tx-side*55)/space,arrive),stageX/space,join)*(1-leave)+out*leave;
       a.depth=mix(mix(mix(d,ty,arrive),stageY,join),a.id<6?-102:d,leave);
-      a.lift=l*(1-ramp(t,-12,-9.6))+jump*16;
+      a.lift=l*(1-ramp(t,-12,-9.6))+jump*12;
       a.air=l>0?1-ramp(t,-10.4,-9.6):0;
       a.sit=pulse(t-i*.035,-8.46,-7.74,-1.52,-.65);
       a.sip=a.sit*max(0,sin(t*2.12+i*1.83))**2;
