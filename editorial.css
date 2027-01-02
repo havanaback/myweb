@@ -37,14 +37,23 @@ main #education li::marker,main .page summary::marker{color:var(--secondary)}
   #home .intro .headline{font-size:10.3vw;margin-bottom:16px}
   #home .intro p{font-size:clamp(12px,3.77vw,16px);letter-spacing:-.012em}
 }
-@media (prefers-reduced-motion:no-preference){
-  #home .headline [style]{
-    display:inline-block;
-    animation:ink-wave 5.6s ease-in-out calc(var(--i)*.23s - 5.6s) infinite;
+@supports (background-clip:text) or (-webkit-background-clip:text){
+  #home .intro .headline{
+    --metal:#a76b13;
+    --shine:#ffda77;
+    width:fit-content;
+    background:linear-gradient(110deg,var(--ink) 36%,var(--metal) 46%,var(--shine) 49%,#fff1b3 50%,var(--shine) 51%,var(--metal) 55%,var(--ink) 64%) 100% 50% / 310% 100% no-repeat;
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
   }
-  @keyframes ink-wave{
-    0%,60%,100%{transform:translateY(0);color:var(--ink)}
-    18%{transform:translateY(-.066em);color:var(--secondary)}
-    36%{transform:translateY(.023em);color:var(--ink)}
+  html[data-theme=dark] #home .intro .headline{--metal:#dc9630;--shine:#ffd361}
+  #home .intro .headline em{color:inherit}
+  @media (prefers-reduced-motion:no-preference){
+    #home .intro .headline{animation:goldlight 6s linear infinite}
+  }
+  @keyframes goldlight{0%{background-position:100% 50%}80%,100%{background-position:0% 50%}}
+  @media (forced-colors:active){
+    #home .intro .headline{color:CanvasText;background:none;animation:none}
   }
 }
