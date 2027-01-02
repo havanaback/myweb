@@ -1,0 +1,50 @@
+:root{
+  --ink:#1d1d1f;--secondary:#6e6e73;--copy:#424245;--paper:#f5f5f7;
+  --hairline:#00000012;--caption-ink:var(--ink);
+}
+html[data-theme=dark]{
+  --ink:#f5f5f7;--secondary:#aaaab0;--copy:#d2d2d7;--paper:#101012;
+  --hairline:#ffffff1f;--caption-ink:var(--ink);
+}
+html,html[data-theme=dark]{color:var(--ink)}
+body{font:400 17px/1.62 var(--typeface);-webkit-font-smoothing:antialiased}
+#home .intro .headline{
+  font:600 clamp(36px,6vw,80px)/1.18 var(--typeface);
+  letter-spacing:-.048em;gap:.22em;color:var(--ink);margin:0 auto 22px;
+}
+#home .headline em{color:var(--secondary);font:inherit}
+#home .headline em::after{content:none}
+#home .intro p{
+  font:400 clamp(15px,1.45vw,20px)/1.75 var(--typeface);
+  color:var(--copy);letter-spacing:.004em;max-width:100%;text-wrap:balance
+}
+#home .intro nav{column-gap:clamp(7px,1.4vw,14px);align-items:center}
+main :is(.page,#faces,#messages,#lookbook,#jelly,#gummy,#dream,footer) :is(h2,h3,h4,dt,dd,p,time,b,li,summary,output,label),
+main h2.chapter{font-family:var(--typeface)}
+main h2.chapter{
+  font-size:clamp(28px,3.2vw,44px);line-height:1.17;font-weight:600;
+  color:var(--ink);letter-spacing:-.028em;padding:0
+}
+main .page :is(h3,h4,dt,summary,b,.workflow-cases strong){color:var(--ink);font-weight:600;letter-spacing:-.012em}
+main .page :is(p,#skills dd,#education ul,li),main #messages p{color:var(--copy);line-height:1.7}
+main .page time,main .page article>b{color:var(--secondary);letter-spacing:0;font-variant-numeric:tabular-nums}
+main #skills dt{background:none;padding:0}
+main .workflow-cases p+p,main details{border-color:var(--hairline)}
+main #education li::marker,main .page summary::marker{color:var(--secondary)}
+:is(#demo-lookbook,#lookbook) .look-caption{display:none}
+@media(max-width:600px){
+  body{font-size:16px}
+  #home .intro .headline{font-size:10.3vw;margin-bottom:16px}
+  #home .intro p{font-size:clamp(12px,3.77vw,16px);letter-spacing:-.012em}
+}
+@media (prefers-reduced-motion:no-preference){
+  #home .headline [style]{
+    display:inline-block;
+    animation:ink-wave 5.6s ease-in-out calc(var(--i)*.23s - 5.6s) infinite;
+  }
+  @keyframes ink-wave{
+    0%,60%,100%{transform:translateY(0);color:var(--ink)}
+    18%{transform:translateY(-.066em);color:var(--secondary)}
+    36%{transform:translateY(.023em);color:var(--ink)}
+  }
+}

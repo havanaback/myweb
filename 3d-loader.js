@@ -127,6 +127,7 @@
       });
     });
   }
+  if (window.compactHome) return; // The section observers above load scenes as needed.
   if (document.readyState === 'complete') warmIdle();
   else window.addEventListener('load', warmIdle, { once: true });
 

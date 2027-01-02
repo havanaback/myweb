@@ -4,23 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Havana Word！</title>
+<script>
+window.compactHome=matchMedia('(max-width: 760px), (pointer: coarse)').matches||!!navigator.connection?.saveData;
+if(location.protocol.startsWith('http') && 'DecompressionStream' in window){
+  window.homeMeshes=fetch(window.compactHome?'assets/duo/mobile-v1.bin':'assets/duo/home-v1.bin',{priority:'high'})
+    .then(r=>r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():null)
+    .catch(()=>null);
+}
+</script>
 <link rel="icon" type="image/png" href="./icon.png">
-<meta name="description" content="我在广东白云学院读软件工程。这里记录了我的后端开发与系统运维实习、AI 应用项目，以及我做的游戏和写的小说。">
+<meta name="description" content="这里记录了我的后端开发与系统运维实习、AI 应用项目，以及我做的游戏和写的小说。">
 <script defer src="theme-sweep.js"></script>
-<script src="theme.js"></script>
+<script src="theme.js?v=type1"></script>
 <script src="entrance.js?v=ink3" defer></script>
-<link rel="stylesheet" href="styles.css?v=platforms1">
+<link rel="stylesheet" href="styles.css?v=type2">
 <link rel="stylesheet" href="tactile/TactilePushButton.css">
 <link rel="stylesheet" href="badge.css?v=nav-row">
 <script src="badge-glass/engine.js" defer></script>
-<script src="badge.js" defer></script>
+<script src="badge.js?v=ondemand1" defer></script>
 <script src="sky.js" defer></script>
 <script src="weather-fx.js?v=battle" defer></script>
-<script src="rig.js?v=arms18" defer></script>
-<script src="heroes.js?v=solo4" defer></script>
-<script src="script.js?v=rain2" defer></script>
+<script src="rig.js?v=pack1" defer></script>
+<script src="heroes.js?v=mobile1" defer fetchpriority="high"></script>
+<script src="script.js?v=meteors1" defer fetchpriority="high"></script>
 <script src="GardenMeadowEngine.js" defer></script>
-<script src="duo.js?v=greet1" defer></script>
+<script src="duo.js?v=lazy1" defer></script>
 <script src="retro/RetroComputerCordEngine.js" defer></script>
 <script src="retro/start.js" defer></script>
 <link rel="stylesheet" href="retro/thought.css">
@@ -29,10 +37,31 @@
 <script src="SelectionFlowerEngine.js" defer></script>
 <script src="ParticleScroll.js" defer></script>
 <script src="InlineTextMorph.js" defer></script>
-<script src="gallery-art.js" defer></script>
 <link rel="stylesheet" href="portfolio/orbit.css?v=cat1">
 <script src="portfolio/orbit.js?v=cat1" defer></script>
-<script src="gallery.js" defer></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  const gallery=document.getElementById('gallery');
+  let requested=false;
+  function loadGallery(){
+    if(requested)return;
+    requested=true;
+    const art=document.createElement('script');
+    art.src='gallery-art.js';
+    art.onload=()=>{
+      const script=document.createElement('script');
+      script.src='gallery.js';
+      document.head.append(script);
+    };
+    art.onerror=()=>requested=false;
+    document.head.append(art);
+  }
+  new IntersectionObserver(([entry],observer)=>{
+    if(entry.isIntersecting){observer.disconnect();loadGallery()}
+  },{rootMargin:'700px'}).observe(document.getElementById('portfolio'));
+  new MutationObserver(()=>{if(!gallery.hidden)loadGallery()}).observe(gallery,{attributes:true,attributeFilter:['hidden']});
+});
+</script>
 <script src="lookbook.js" defer></script>
 <script src="portfolio/studio.js?v=codex12" defer></script>
 <script src="burn.js" defer></script>
@@ -43,7 +72,9 @@
 <link rel="stylesheet" href="cat/cursor.css?v=2">
 <script defer src="cat/cursor.js?v=3"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>mountGitHubCat(document.querySelector('.repo-star')))</script>
-<link rel="stylesheet" href="island/style.css?v=3d1"><link rel="stylesheet" href="gummy/style.css?v=4"><script defer src="island/clock.js"></script><script defer src="3d-loader.js?v=gummy7"></script></head>
+<link rel="stylesheet" href="island/style.css?v=3d1"><link rel="stylesheet" href="gummy/style.css?v=4"><script defer src="island/clock.js"></script><script defer src="3d-loader.js?v=mobile1"></script>
+<link rel="stylesheet" href="editorial.css?v=flow2">
+</head>
 <body>
 <button id="entrance" type="button" aria-label="跳过推门开场" hidden></button>
 <script>
@@ -57,8 +88,8 @@ if((!location.hash||location.hash==='#home')&&!matchMedia('(prefers-reduced-moti
 <section id="home" aria-label="个人介绍">
 <canvas aria-hidden="true"></canvas>
 <div class="intro">
-<h1 class="headline">我写代码 <em>也写故事</em></h1>
-<p>我在广东白云学院读软件工程。<br>课余我写小说，也独立开发游戏。<br class="narrow tablet">在游戏里，你可以去海岛打高尔夫，<br class="narrow">也可以在小镇上接单画海报。<br>离开电脑，我喜欢带着相机扫街，<br class="narrow">或是给自己冲一杯咖啡。</p>
+<h1 class="headline" aria-label="写代码 也写故事"><span><span style="--i:0">写</span><span style="--i:1">代</span><span style="--i:2">码</span></span><em><span style="--i:3">也</span><span style="--i:4">写</span><span style="--i:5">故</span><span style="--i:6">事</span></em></h1>
+<p>我是 Havana，做游戏，也写小说。<br>偶尔带上相机，去街头收集故事。</p>
 <nav>
 <button type="button" id="badge-open" class="tactile-push" aria-haspopup="dialog" aria-controls="badge-dialog"><span class="tactile-face"><span class="tactile-label">工牌</span></span></button>
 <button type="button" id="theme-switch" class="tactile-push" aria-pressed="false" aria-label="深色模式"><span class="tactile-face"><span class="tactile-label">dark</span></span></button>
@@ -238,7 +269,7 @@ if((!location.hash||location.hash==='#home')&&!matchMedia('(prefers-reduced-moti
   <article>
     <time>2023.09 — 2027.09</time>
     <div>
-      <h3>广东白云学院 · 软件工程</h3>
+      <h3>课程与实践</h3>
       <p>在校期间，我学习了数据结构与算法、操作系统和计算机网络，也修过 Web 开发技术、微服务架构与开发、人工智能应用开发等课程。</p>
 
       <ul>
@@ -385,7 +416,7 @@ if((!location.hash||location.hash==='#home')&&!matchMedia('(prefers-reduced-moti
   <label class="weather-choice">Weather
     <select id="weather-mode">
       <option value="auto">Auto</option>
-      <option value="rain" selected>Rain</option>
+      <option value="rain" selected>Meteor shower</option>
       <option value="sun">Sunny</option>
       <option value="hail">Hail</option>
       <option value="snow">Snow</option>
@@ -393,11 +424,11 @@ if((!location.hash||location.hash==='#home')&&!matchMedia('(prefers-reduced-moti
     </select>
   </label>
   <div class="rain-level">
-  <label for="rain-size">Rain intensity</label><output for="rain-size">50</output>
+  <label for="rain-size">Meteor density</label><output for="rain-size">50</output>
   <div class="rain-row">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3C10 7 6 11 6 15a6 6 0 0 0 12 0c0-4-4-8-6-12Z"/></svg>
     <div class="rain-track">
-      <input id="rain-size" aria-label="Rain intensity" type="range" min="0" max="100" value="50">
+      <input id="rain-size" aria-label="Meteor density" type="range" min="0" max="100" value="50">
       <span class="rain-lens"></span>
     </div>
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 14a4.5 4.5 0 0 1 0-9A6 6 0 0 1 17 7a3.5 3.5 0 1 1 1 7H6ZM7 17l-1 3m6-3-1 3m6-3-1 3"/></svg>

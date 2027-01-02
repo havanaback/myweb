@@ -398,4 +398,15 @@ function createDuo(ledge) {
   layout();
   new ResizeObserver(()=>{layout();sync()}).observe(ledge);
 }
-createDuo(document.querySelector('.studio-ledge'));
+function watchLedge(){
+  if(scrollY<1)return;
+  window.removeEventListener('scroll',watchLedge);
+  const observer=new IntersectionObserver(([entry])=>{
+    if(!entry.isIntersecting)return;
+    observer.disconnect();
+    createDuo(entry.target);
+  },{rootMargin:'240px 0px'});
+  observer.observe(document.querySelector('.studio-ledge'));
+}
+window.addEventListener('scroll',watchLedge,{passive:true});
+watchLedge();

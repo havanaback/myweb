@@ -24,9 +24,47 @@ function createRig(view,names,ready,bind){
       script.onload=resolve;script.onerror=reject;
       document.head.append(script);
     });
-    const bytes=Uint8Array.from(atob(window.duoModels[name]),ch=>ch.charCodeAt(0));
+    const raw=atob(window.duoModels[name]),bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
     delete window.duoModels[name];
     return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  }
+  // Reverse scripts/pack_cast.py: planar vertex attributes and zigzag index deltas.
+  function unpack(buffer){
+    const bytes=new Uint8Array(buffer),view=new DataView(buffer);
+    let pos=0;
+    const result=names.map(()=>{
+      const n=view.getUint32(pos,true),count=view.getUint32(pos+4,true);
+      pos+=8;
+      if(n>65536||count>3000000||pos+16*n+count>bytes.length)throw Error('Invalid mesh');
+      const data=new ArrayBuffer(4+16*n+4*count),out=new Uint8Array(data);
+      new DataView(data).setUint32(0,n,true);
+      for(let j=0;j<16;j++)
+        for(let i=4+j;i<4+16*n;i+=16)out[i]=bytes[pos++];
+      const indices=new Uint32Array(data,4+16*n);
+      let previous=0;
+      for(let i=0;i<count;i++){
+        let code=0,shift=0,b;
+        do{
+          if(pos>=bytes.length||shift>21)throw Error('Invalid index');
+          b=bytes[pos++];code|=(b&127)<<shift;shift+=7;
+        }while(b&128);
+        previous+=(code>>>1)^-(code&1);
+        if(previous<0||previous>=n)throw Error('Index out of range');
+        indices[i]=previous;
+      }
+      return data;
+    });
+    if(pos!==bytes.length)throw Error('Unexpected mesh data');
+    return result;
+  }
+  async function loadAll(){
+    if(bind&&window.homeMeshes){
+      const buffer=await window.homeMeshes;
+      delete window.homeMeshes;
+      if(buffer)try{return unpack(buffer)}catch(e){console.warn(e)}
+    }
+    return Promise.all(names.map(loadMesh));
   }
   function upload(buffer) {
     const count=new DataView(buffer).getUint32(0,true);
@@ -122,7 +160,7 @@ function createRig(view,names,ready,bind){
   }
   view.addEventListener('webglcontextrestored',()=>{if(assets)activate()});
   if(gl && 'DecompressionStream' in window){
-    Promise.all(names.map(loadMesh)).then(buffers=>{
+    loadAll().then(buffers=>{
       if(bind)buffers.forEach(bind);
       assets=buffers;activate();
     },fail);

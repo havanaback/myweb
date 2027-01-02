@@ -451,7 +451,8 @@
   }
   opener.addEventListener('pointerenter',prepareArt);
   opener.addEventListener('focus',prepareArt);
-  if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1600});
+  if(window.compactHome)opener.addEventListener('pointerdown',warm,{once:true,passive:true});
+  else if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:1600});
   else setTimeout(warm,700);
   let glassFrame;
   opener.onclick=()=>{

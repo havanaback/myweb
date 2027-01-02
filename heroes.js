@@ -1,5 +1,13 @@
 function createBattle(){
-  const layer=document.createElement('canvas'), c=layer.getContext('2d',{willReadFrequently:true});
+  const mobile=window.compactHome;
+  const layer=document.createElement('canvas'), c=layer.getContext('2d');
+  const hitZones=[];
+  function rainZone(a,scale=1){
+    const k=scale*size/unit;
+    const height=a.id<6?100:shortRigs[a.id-6][0]*10+28;
+    hitZones.push([(a.x+.5)*w,(ground+(a.depth-a.lift)*size)/unit-height*k,
+      (a.id<6?15:21)*k,height*k]);
+  }
   const view=document.createElement('canvas');
   const rig=createRig(view,['web','claw','armor','shield','tiga','zero','bear','lamb','monkey','dragon','gourd','lotus','bellcat','volt','father','son','violet','rider'],()=>{if(w)window.requestAnimationFrame(()=>drawHome())},bindArms);
   function drawHome(){window.draw(0)}
@@ -1808,11 +1816,11 @@ function createBattle(){
     space=W/size;
     measurePaths(W,H);
     const band=Math.ceil(398*size/unit);
-    top=h-band;ground=H-size*34;ratio=min(2,max(1.45,devicePixelRatio))*unit;
+    top=h-band;ground=H-size*34;ratio=(mobile?1.35:min(2,max(1.45,devicePixelRatio)))*unit;
     night=document.documentElement.dataset.theme==='dark';
     // Pack a small airborne sprite beside the ground strip in the same GPU pass.
     const k=ratio*size/unit, mainWidth=Math.ceil(w*ratio);
-    const slots=(dance&&dance.t>=14&&dance.t<47)||corridor>140&&climb>260?8:4;
+    const slots=5;
     const tile=Math.ceil(172*size/unit), width=mainWidth+Math.ceil(slots*tile*ratio);
     if(layer.width!==width||layer.height!==Math.ceil(band*ratio)){
       view.width=layer.width=width;
@@ -1864,6 +1872,7 @@ function createBattle(){
       order.sort((a,b)=>a.depth-b.depth);
       if(!groupScene)for(const a of cast.slice(4))if(a.kind==='rays')rayStance(a);
     }
+    hitZones.length=0;
     if(!front.hidden)fc.clearRect(0,0,front.width,front.height);
     front.hidden=!groupScene||!order.some(a=>a.onButton);
     if(!front.hidden&&(front.width!==canvas.width||front.height!==canvas.height)){
@@ -1880,6 +1889,7 @@ function createBattle(){
       const sideWalk=a.id>=12&&a.depth < -220;
       const platform=groupScene&&a.onButton;
       const scale=platform?mix(1,min(1,.34/size),platform):1;
+      if(mobile)rainZone(a,scale);
       if(platform){
         fc.save();fc.scale(front.width/w,front.height/h);
         fc.translate((.5+a.x)*w,(ground+a.depth*size)/unit);
@@ -1916,7 +1926,10 @@ function createBattle(){
     if(rig.active){c.save();c.resetTransform();c.drawImage(view,0,0);c.restore();if(dance&&dance.t<0)serveTea();if(!groupScene||kids.some(a=>a.free))kidEffects();if(!groupScene){meal();rays()}for(const a of active)pastime(a)}
     maskWidth=w+slots*tile;
     if(maskCanvas.width!==maskWidth||maskCanvas.height!==band){maskCanvas.width=maskWidth;maskCanvas.height=band}
-    if(rain&&!special()){
+    if(mobile){
+      if(rig.active)for(const a of friends)if(!dance||a.free)rainZone(a);
+      for(const m of canopies)hitZones.push([m.e/ratio,top+(m.f-17*m.d)/ratio,54*abs(m.a)/ratio,20*abs(m.d)/ratio]);
+    }else if(rain&&!special()){
       reader.clearRect(0,0,maskWidth,band);
       reader.drawImage(rig.active?view:layer,0,0,maskWidth,band);
       for(const m of canopies){
@@ -1960,6 +1973,13 @@ function createBattle(){
     a.anchors=[{x,y,s:-side},{x:clamp(x+.1*side,-.5,.5),y:min(1,y+.36),s:side}];
   });
   return {draw,hit(x,y){
+    if(mobile){
+      for(let j=0;j<hitZones.length;j++){
+        const zone=hitZones[j],dy=y-zone[1];
+        if(dy>=0&&dy<zone[3]&&abs(x-zone[0])<zone[2])return true;
+      }
+      return false;
+    }
     if(!pixels||x<0||x>=w)return false;
     if(y>=top&&pixels[((y-top)*maskWidth+x)*4+3]>100)return true;
     for(const m of skyTiles){

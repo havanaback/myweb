@@ -20,7 +20,8 @@
       if(reduced.matches||document.hidden||!document.startViewTransition)return;
       try{window.prepareThemeSweep?.()}catch{/* Keep the normal click fallback. */}
     }
-    if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:2200});
+    if(window.compactHome)button.addEventListener('pointerdown',prepare,{once:true,passive:true});
+    else if(window.requestIdleCallback)requestIdleCallback(prepare,{timeout:2200});
     else setTimeout(prepare,900);
     let desired=html.dataset.theme==='dark';
     function apply(){
