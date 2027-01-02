@@ -261,6 +261,18 @@ function createBattle(){
         joints:{},history:[],nextLook:range(1,2),glance:0};
     });
     cast.forEach(a=>a.to=a.x);
+    if(rig.active){
+      playKids();
+      friends.forEach((a,i)=>{
+        a.x=(i-1)*64/space;
+        a.depth=i===1?5:13;
+      });
+      gather(true);
+      return;
+    }
+    startActivities();
+  }
+  function startActivities(){
     visitLedge(cast[0]);
     begin(cast[1],'claws',range(2.7,4));
     begin(cast[2],'scan',range(3.6,5));
@@ -1168,7 +1180,7 @@ function createBattle(){
   }
   // Ground coordinates are X and Z. Screen Y foreshortens Z.
   const depthScale=.52;
-  let dance=null,partyAt=24;
+  let dance=null,partyAt=48;
   function teaSpot(i){
     const pair=Math.floor(i/2),wide=space>=1220;
     const column=wide?pair:pair%3;
@@ -1205,11 +1217,11 @@ function createBattle(){
       }
     }
   }
-  function gather(){
+  function gather(opening=false){
     chat=null;guest=null;
     const group=[...cast,...friends,...kids];
     for(const a of group){
-      if(a.id<6)begin(a,'circle',15);
+      if(a.id<6)begin(a,'dance',18);
       a.origin=[a.x,a.depth,a.lift||0];
       a.age=0;a.air=0;a.power=0;a.hop=0;
       a.step ||= 0;
@@ -1219,23 +1231,79 @@ function createBattle(){
       const j=i+Math.floor(Math.random()*min(4,12-i));
       [seats[i],seats[j]]=[seats[j],seats[i]];
     }
-    seats.forEach(a=>{a.sit=0});
-    dance={group:seats,t:-12};
+    seats.forEach((a,i)=>{
+      a.sit=0;
+      if(!opening)return;
+      const [x,y]=teaSpot(i),side=i%2?-1:1;
+      a.data??=new Float32Array(272);
+      a.x=(x-side*55)/space;
+      a.depth=y;
+      a.yaw=a.gaze=side*1.09;
+    });
+    dance={group:seats,t:opening?-7:-12,opening};
+  }
+  // Three eight-count phrases at 120 BPM, with a staggered middle phrase.
+  function dancePose(a,i,beat,weight,sway,wave,jump){
+    const human=a.id<6, small=a.id>=9;
+    const H=[7.13,7.13,7.13,7.13,7.13,7.13,4.69,3.308,5.143,3.49,3.49,3.49][a.id];
+    const W=[1.21,1.54,1.39,1.36,1.194,1.222,1.91,1.016,.862,1.26,.97,.97][a.id];
+    const hip=human?4.42:([2.19,1.77,2.66][a.id-6]??1.7);
+    const accent=pulse(beat,7.5,8.4,15.4,16.2);
+    const finale=ramp(beat,16,17),freeze=ramp(beat,22.4,23.1);
+    const bounce=sin(PI*beat)**2*(1-freeze);
+    const lean=weight*(.14*sway+.12*wave*accent);
+    const root=chain(move(0,.16*bounce*weight,0),pivot(0,hip,0,rz(lean)));
+    function change(n,m){
+      const j=n*16;
+      a.data.set(chain(root,a.data.subarray(j,j+16),m),j);
+    }
+    change(0,ry(0));
+    change(1,pivot(0,H+.5,0,rx(.13*weight*bounce),rz(-.55*lean)));
+    if(human){change(15,ry(0));change(16,ry(0))}
+    for(let r=0;r<2;r++){
+      const s=r*2-1;
+      const lift=weight*(1-freeze)*max(0,s*sin(PI*beat))**2;
+      const kick=lift*(.44+.43*accent);
+      const leg=pivot(s*(human?.51:.59),hip,0,rz(s*(.24*lift+.35*jump)-lean),rx(-kick));
+      if(human){
+        const j=2+r*3;
+        change(j,leg);
+        const shin=chain(leg,pivot(s*.51,2.46,0,rx(kick*.93)));
+        change(j+1,shin);change(j+2,shin);
+      }else change(2+r,leg);
+      let spread=mix(.94+s*.72*sway,1.55+1.07*wave,accent);
+      spread=mix(spread,1.05+1.35*jump+.42*bounce,finale);
+      spread=mix(spread,s===(i%2?1:-1)?2.55:.42,freeze);
+      const arm=pivot(s*W,H,0,rz(s*weight*spread),rx(-weight*(.34+.22*bounce)));
+      if(human){
+        const j=8+r*2;
+        change(j,arm);
+        const elbow=chain(arm,pivot(s*W,5.81,0,rz(s*.47*weight*(1-jump))));
+        change(j+1,elbow);change(13+r,elbow);
+      }else change(4+r,arm);
+    }
+    if(a.id===3&&weight>.1)a.data.fill(0,192,208);
   }
   function danceStep(dt){
     const {group}=dance,t=dance.t+=dt;
-    const join=ramp(t,0,3.6),leave=ramp(t,11.6,15);
-    const turn=tau*progress(t-4,7.2);
+    const join=ramp(t,0,2.6),leave=ramp(t,15,18);
+    const beat=(t-2.8)*2,weight=pulse(t,2.35,2.85,14.65,15.15);
+    const spacing=min(space/6.65,175);
     group.forEach((a,i)=>{
-      const angle=i*tau/group.length-PI+turn;
+      const row=i%2,col=Math.floor(i/2);
+      const sway=sin(beat*PI/2)*(1-ramp(beat,22,23));
+      const wave=sin((beat-col*.32-row*.55)*PI/2);
+      const jump=weight*pulse(beat,16,16.3,22,22.3)*max(0,sin(PI*(beat-.18)))**2;
+      const stageX=(col-2.5+(row-.5)*.37)*spacing+weight*17*sway;
+      const stageY=row?-115:-3;
       const [x,d,l]=a.origin;
       const oldX=a.x,oldY=a.depth;
       const out=a.id<6?(i-5.5)*min(.077,85/space):x;
       const [tx,ty]=teaSpot(i),side=i%2?-1:1;
       const arrive=ramp(t,-12,-8.5);
-      a.x=mix(mix(x,(tx-side*55)/space,arrive),86*cos(angle)/space,join)*(1-leave)+out*leave;
-      a.depth=mix(mix(mix(d,ty,arrive),-49+86*depthScale*sin(angle),join),a.id<6?-102:d,leave);
-      a.lift=l*(1-ramp(t,-12,-9.6));
+      a.x=mix(mix(x,(tx-side*55)/space,arrive),stageX/space,join)*(1-leave)+out*leave;
+      a.depth=mix(mix(mix(d,ty,arrive),stageY,join),a.id<6?-102:d,leave);
+      a.lift=l*(1-ramp(t,-12,-9.6))+jump*16;
       a.air=l>0?1-ramp(t,-10.4,-9.6):0;
       a.sit=pulse(t-i*.035,-8.46,-7.74,-1.52,-.65);
       a.sip=a.sit*max(0,sin(t*2.12+i*1.83))**2;
@@ -1244,10 +1312,10 @@ function createBattle(){
       a.age=t;a.pace=ramp(speed,0,45);a.run=ramp(speed,85,190);
       a.stride=mix(6.15,10.2,a.run);
       a.step+=dist/(a.id<6?10*a.stride:38);
-      const heading=atan2(-sin(angle),cos(angle));
+      a.pace*=1-weight;
       if(speed>1)a.yaw=atan2(dx,dz);
       if(t>=-8.5&&t<0)a.yaw=mix(a.yaw,side*1.09,1-exp(-dt*10));
-      if(t>=3.6&&t<=11.6)a.yaw=heading;
+      if(weight)a.yaw=mix(a.yaw,.22*sway+.1*wave,weight);
       a.gaze=a.yaw;a.dir=sin(a.yaw)<0?-1:1;
       if(a.id<6){pose(a);a.cup=a.palm;}
       else{
@@ -1265,35 +1333,13 @@ function createBattle(){
           }
         }
       }
+      if(weight)dancePose(a,i,beat,weight,sway,wave,jump);
     });
-    const hold=pulse(t,3.58,3.99,11.21,11.58);
-    if(hold)group.forEach((a,i)=>{
-      const id=a.id,human=id<6;
-      const H=[7.13,7.13,7.13,7.13,7.13,7.13,4.69,3.308,5.143,3.49,3.49,3.49][id];
-      const W=[1.21,1.54,1.39,1.36,1.194,1.222,1.91,1.016,.862,1.26,.97,.97][id];
-      // Match both hands at one shared point halfway between neighbours.
-      for(let r=0;r<2;r++){
-        const s=2*r-1,b=group[(i+s+group.length)%group.length],sx=s*W;
-        const joint=chain(a.data.subarray(0,16),move(sx,H,0));
-        const x=(b.x-a.x)*space/20-joint[12];
-        const z=(b.depth-a.depth)/(20*depthScale)-joint[14];
-        const y=(id===7||b.id===7||id>=9||b.id>=9?4.7:5.45)+.22*sin(t*4)-joint[13];
-        const scale=move(0,0,0);
-        scale[5]=hypot(x,y,z)/(human?3.01:id>=9?1.61:2.112);
-        const arm=chain(move(joint[12],joint[13],joint[14]),ry(atan2(-x,-z)),rx(atan2(hypot(x,z),-y)),scale,move(-sx,-H,0));
-        for(const n of human?[8+2*r,9+2*r,13+r]:[4+r]){
-          for(let j=0;j<16;j++)a.data[n*16+j]=mix(a.data[n*16+j],arm[j],hold);
-        }
-      }
-      if(id===3)a.data.fill(0,192,208);
-    });
-    // Match the limb projection to the floor while the chain is linked.
-    for(const a of group){
-      for(let j=0;j<a.data.length;j+=4)a.data[j+1]-=(depthScale-.041)*hold*a.data[j+2];
-    }
-    if(t>=15){
+    if(t>=18){
+      const opening=dance.opening;
       dance=null;launchAt=time+3;nextVisit=time+1;
-      for(const a of cast)begin(a,'watch',range(.5,1.4));
+      if(opening)startActivities();
+      else for(const a of cast)begin(a,'watch',range(.5,1.4));
     }
     return group;
   }
@@ -1478,10 +1524,10 @@ function createBattle(){
     const floorY=layer.height-34*k;
     c.setTransform(k,0,0,k,mainWidth/2,floorY);
     c.lineCap=c.lineJoin='round';
-    const circling=!!dance;
+    const groupScene=!!dance;
     let order;
     skyTiles.length=0;
-    if(circling){
+    if(groupScene){
       order=danceStep(dt).slice().sort((a,b)=>a.depth-b.depth);
     }else{
     for(const a of cast)a.age+=dt;
@@ -1499,20 +1545,20 @@ function createBattle(){
     order=cast.slice().sort((a,b)=>a.depth-b.depth);
     for(const a of cast)pose(a);
     }
-    if(rig.active&&!circling){
+    if(rig.active&&!groupScene){
       playKids();
       order.push(...kids);order.sort((a,b)=>a.depth-b.depth);
-      if(!circling)for(const a of cast.slice(4))if(a.kind==='rays')rayStance(a);
+      if(!groupScene)for(const a of cast.slice(4))if(a.kind==='rays')rayStance(a);
     }
     for(const a of order){
-      if(circling&&a.sit){
+      if(groupScene&&a.sit){
         c.save();c.translate(a.x*space,a.depth);c.scale(a.sit,a.sit);
         const height=a.id<6?22:a.id>=9?7:10;
         for(const s of [-1,1])line('#79462e',4,s*9,-height,s*11,0);
         dot('#985e39',0,-height,16,5);dot('#d4985a',0,-height-2,16,4);
         c.restore();
       }
-      if(circling||a.id>=9)shade(a.x*space,a.depth,26,5,.2/(1+a.lift*.04));
+      if(groupScene||a.id>=9)shade(a.x*space,a.depth,26,5,.2/(1+a.lift*.04));
       else{shadow(a);thread(a)}
       const up=(a.id===0||a.id>=4)&&a.lift>74;
       let px=(.5+a.x)*mainWidth,py=floorY+(a.depth-a.lift)*k;
@@ -1529,8 +1575,8 @@ function createBattle(){
         flatActor(a.id,0,-48,a.dir,max(a.jab,a.beam),a.pace,0,a.air);c.restore();
       }
     }
-    if(!circling){party();for(const a of cast)extras(a)}
-    if(rig.active){c.save();c.resetTransform();c.drawImage(view,0,0);c.restore();if(dance&&dance.t<0)serveTea();if(!circling){kidEffects();meal();rays();for(const a of cast)pastime(a)}}
+    if(!groupScene){party();for(const a of cast)extras(a)}
+    if(rig.active){c.save();c.resetTransform();c.drawImage(view,0,0);c.restore();if(dance&&dance.t<0)serveTea();if(!groupScene){kidEffects();meal();rays();for(const a of cast)pastime(a)}}
     maskWidth=w+4*tile;
     if(maskCanvas.width!==maskWidth||maskCanvas.height!==band){maskCanvas.width=maskWidth;maskCanvas.height=band}
     if(rain&&!special()){
@@ -1547,7 +1593,7 @@ function createBattle(){
     for(const {x,y,tile,start} of skyTiles){
       ctx.drawImage(layer,mainWidth+start*ratio,0,tile*ratio,tile*ratio,x,y,tile,tile);
     }
-    if(rig.active&&!circling)windFire();
+    if(rig.active&&!groupScene)windFire();
     const hello=(performance.now()-greetingAt)/1000;
     if(hello<2.2&&rig.active){
       const previous=chat;
