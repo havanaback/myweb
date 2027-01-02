@@ -88,6 +88,7 @@
     });
   }
   const smooth=x=>(x=Math.min(1,Math.max(0,x)),x*x*(3-2*x));
+  const home=document.getElementById('home');
   let raf,start;
   function end(){
     cancelAnimationFrame(raf);door.remove();window.removeEventListener('keydown',key);
@@ -97,7 +98,7 @@
   function run(now){
     start??=now;
     const t=(now-start)/1000;
-    if(t>=3.9||scrollY||reduce.matches)return end();
+    if(t>=3.9||home.getBoundingClientRect().bottom<=0||reduce.matches)return end();
     const size=Math.min(innerHeight*.37,innerWidth*.49);
     const pause=smooth((t-1.74)/.56)-smooth((t-2.3)/.56);
     const travel=innerWidth*.6*smooth(t/1.96)+(innerWidth*.4+size*1.08)*smooth((t-2.13)/1.77);
