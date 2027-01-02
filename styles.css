@@ -398,6 +398,9 @@ html[data-theme=dark]{
 }
 @media(max-height:760px){#home{min-height:740px}.intro{margin-bottom:10vh}}
 #home nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) max-content minmax(0,1fr);gap:16px clamp(6px,2vw,16px);width:min(440px,100%)}
+@media(prefers-reduced-motion:no-preference){
+  #home .intro nav{row-gap:42px;margin-top:50px}
+}
 #home nav #ignite{grid-column:1/-1;height:50px;font-weight:400}
 #home nav .tactile-push{--press-width:0;--press-padding:0;min-width:0}
 #home nav #weather{padding-inline:0}

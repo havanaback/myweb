@@ -1,5 +1,5 @@
 window.duoModels={};
-function createRig(view,names,ready){
+function createRig(view,names,ready,bind){
   const gl=view.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'});
   let program,meshes,assets;
   let failed=!gl||!window.DecompressionStream;
@@ -20,7 +20,7 @@ function createRig(view,names,ready){
   async function loadMesh(name) {
     await new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      script.src='assets/duo/'+name+'.js'+(name==='kid'?'?v=eyes2':name==='storm'?'':'?v=free1');
+      script.src='assets/duo/'+name+'.js'+(['bellcat','volt','father','son','violet','rider','dragon','lotus','gourd'].includes(name)?'?v=sculpt3':name==='kid'?'?v=eyes2':name==='storm'?'':'?v=free1');
       script.onload=resolve;script.onerror=reject;
       document.head.append(script);
     });
@@ -123,6 +123,7 @@ function createRig(view,names,ready){
   view.addEventListener('webglcontextrestored',()=>{if(assets)activate()});
   if(gl && 'DecompressionStream' in window){
     Promise.all(names.map(loadMesh)).then(buffers=>{
+      if(bind)buffers.forEach(bind);
       assets=buffers;activate();
     },fail);
   }
