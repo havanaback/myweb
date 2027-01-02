@@ -8,8 +8,8 @@ const rand=n=>Math.floor(Math.random()*n);
 const splashes=[];
 
 const level=document.querySelector('#rain-size');
-const tones=['#597ee2','#9666cc','#279aa7','#d68748','#74889f'];
-const moonTones=['#9bc8ff','#d6b2ff','#83e9ef','#ffd6a6','#f0f6ff'];
+const tones=['#ef476f','#ff7145','#efa51f','#9ab928','#2ab878','#00b6ae','#15a9e0','#4078ee','#6b54dc','#b84be1','#ec55ae','#dc4646'];
+const moonTones=['#ff809b','#ffa67f','#ffdb68','#ccf775','#71f7ac','#50efdc','#72dcff','#8fb1ff','#bb9aff','#e783ff','#ff8bda','#ff7878'];
 let sprites;
 function meteorSprite(color){
   const tile=document.createElement('canvas');
@@ -27,26 +27,19 @@ function meteorSprite(color){
   const halo=c.createRadialGradient(0,0,0,0,0,44);
   halo.addColorStop(0,'white');halo.addColorStop(.15,color+'dd');halo.addColorStop(1,color+'00');
   c.fillStyle=halo;c.fillRect(-44,-44,88,88);
-  c.fillStyle=color;c.rotate(-.56);
-  c.beginPath();
-  for(let i=0;i<4;i++){
-    c.moveTo(0,-27);c.quadraticCurveTo(1,-2,21,0);c.lineTo(0,0);c.lineTo(-21,0);
-    c.quadraticCurveTo(-1,-2,0,-27);c.rotate(Math.PI/2);
-  }
-  c.fill();c.fillStyle='white';c.beginPath();c.arc(0,0,4.7,0,Math.PI*2);c.fill();
+  c.fillStyle=color;
+  c.beginPath();c.moveTo(-54,0);
+  c.bezierCurveTo(-29,-4,-14,-20,0,-20);
+  c.arc(0,0,20,-Math.PI/2,Math.PI/2);
+  c.bezierCurveTo(-14,20,-29,4,-54,0);c.fill();
+  c.fillStyle='#ffffffcc';c.beginPath();c.ellipse(-5,10,8,3,.28,0,Math.PI*2);c.fill();
   return tile;
 }
 function seedMeteor(d,initial=false){
-  const near=Math.random()**1.6,angle=2.43+Math.random()*.22;
-  const vx=Math.cos(angle),vy=Math.sin(angle);
-  const speed=(240+near*370)/unit;
-  const len=(68+near*95)/unit;
-  const start=Math.random()*(w+h*(-vx/vy));
-  const x=Math.min(w,start),y=(start-x)*vy/-vx;
-  const span=Math.min(x/-vx,(h-y)/vy);
-  const offset=initial?Math.random()*span:-Math.random()*speed*.38;
-  Object.assign(d,{a:x+vx*offset,b:y+vy*offset,angle,vx,vy,v:speed,len,tone:rand(5),
-    alpha:.47+.52*near,dist:offset,span});
+  const near=Math.random()**1.6, speed=(205+near*310)/unit;
+  const offset=initial?Math.random()*h:-Math.random()*speed*.24;
+  Object.assign(d,{a:Math.random()*w,b:offset,v:speed,len:(37+near*40)/unit,
+    tone:rand(tones.length),alpha:.62+.38*near,dist:offset,span:h});
 }
 const modePicker=document.querySelector('#weather-mode');
 const skySwitch=document.querySelector('#sky-switch');
@@ -59,7 +52,7 @@ let choosing=false;
 function describeWeather(){
   const mode=modePicker.value;
   level.dataset.mode=mode;
-  const label=({snow:'Snow intensity',hail:'Hail intensity',dust:'Wind intensity'})[mode]||'Meteor density';
+  const label=({snow:'Snow intensity',hail:'Hail intensity',dust:'Wind intensity'})[mode]||'Rain density';
   intensityLabel.textContent=label;
   level.setAttribute('aria-label',label);
 }
@@ -76,7 +69,7 @@ modePicker.onchange=()=>{
   update();
 };
 function setDensity(){
-  const count=Math.round(Math.min(55,Math.max(16,w*h*unit*unit/24500))*level.valueAsNumber/50);
+  const count=Math.round(Math.min(100,Math.max(30,w*h*unit*unit/13000))*level.valueAsNumber/50);
   if(drops.length>count)drops.length=count;
   while(drops.length<count){const d={};seedMeteor(d,true);drops.push(d)}
 }
@@ -190,7 +183,7 @@ function draw(dt){
       let hit=false;
       for(let j=0;j<steps;j++){
         const step=delta/steps;
-        d.a+=step*d.vx;d.b+=step*d.vy;d.dist+=step;
+        d.b+=step;d.dist+=step;
         if(d.dist<0)continue;
         const x=Math.floor(d.a),y=Math.floor(d.b);
         if(x>=0&&x<w&&y>=0&&y<h&&(mask[y*w+x]||battle.hit(x,y))){
@@ -200,7 +193,7 @@ function draw(dt){
       if(hit||d.dist>=d.span){seedMeteor(d);continue}
       if(d.dist<0)continue;
       const k=d.len/368;
-      ctx.save();ctx.translate(d.a,d.b);ctx.rotate(d.angle);
+      ctx.save();ctx.translate(d.a,d.b);ctx.rotate(Math.PI/2);
       ctx.globalAlpha=d.alpha*Math.min(1,d.dist*unit/35,(d.span-d.dist)*unit/48);
       ctx.drawImage(atlas[d.tone],-368*k,-48*k,416*k,96*k);
       ctx.restore();
