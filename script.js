@@ -139,7 +139,11 @@ function drawSplashes(dt){
   ctx.globalAlpha=1;
 
 }
+let surfaceKey='';
 function resize(){
+  const key=[hero.clientWidth,hero.clientHeight,devicePixelRatio].join('/');
+  if(key===surfaceKey)return;
+  surfaceKey=key;
   weatherFX.reset();
   unit=hero.clientWidth<650?2:3;
   w=Math.round(hero.clientWidth/unit);
@@ -149,7 +153,7 @@ function resize(){
   canvas.height=Math.round(hero.clientHeight*ratio);
   ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
   floor=h-Math.round(62/unit);
-  
+
   buildMask();
 
   mist=ctx.createLinearGradient(0,0,0,h*.32);
@@ -252,17 +256,34 @@ new ResizeObserver(resize).observe(hero);
 resize();
 reduced.addEventListener('change',()=>draw(0));
 document.fonts.ready.then(()=>{buildMask();draw(0)});
-let last=0,visible=true;
-new IntersectionObserver(([entry])=>visible=entry.isIntersecting).observe(hero);
-function frame(now){
-  if(visible&&!document.hidden&&!reduced.matches&&now-last>=15){
-    const dt=Math.min(.05,(now-last)/1000);
-    homeSky.advance(dt,level);
-    draw(dt);last=now;
-  }
-  requestAnimationFrame(frame);
+// Coordinate the two independent WebGL canvases across the first fold.
+const mobileFrames={busyUntil:0,homeFrame:-1,overlap:false};
+if(window.compactHome){
+  window.addEventListener('scroll',()=>{
+    mobileFrames.busyUntil=performance.now()+140;
+  },{passive:true});
 }
-requestAnimationFrame(frame);
+let last=0,visible=false,homeRequest=0;
+function syncHome(){
+  cancelAnimationFrame(homeRequest);
+  last=0;
+  if(visible&&!document.hidden&&!reduced.matches)homeRequest=requestAnimationFrame(frame);
+}
+new IntersectionObserver(entries=>{
+  visible=entries[entries.length-1].isIntersecting;
+  syncHome();
+}).observe(hero);
+document.addEventListener('visibilitychange',syncHome);
+reduced.addEventListener('change',syncHome);
+function frame(now){
+  const sharing=window.compactHome&&(now<mobileFrames.busyUntil||mobileFrames.overlap);
+  if(!last||now-last>=(sharing?32:15)){
+    const dt=last?Math.min(.05,(now-last)/1000):0;
+    homeSky.advance(dt,level);
+    draw(dt);last=now;mobileFrames.homeFrame=now;
+  }
+  homeRequest=requestAnimationFrame(frame);
+}
 
 // Trigger once per block. Without animation support all text remains visible.
 if ('IntersectionObserver' in window && !reduced.matches) {

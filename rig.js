@@ -170,10 +170,20 @@ function createRig(view,names,ready,bind){
       assets=buffers;activate();
     },fail);
   }
+  // Reserve disjoint depth intervals in painter order on tile-based mobile GPUs.
+  // Leave a gap between actors so the next one always draws in front.
+  const layered=bind && window.compactHome;
+  let depthSlot=0;
   return {move,rx,ry,rz,chain,pivot,get active(){return !!meshes},
     get loading(){return !failed&&!meshes},
-    clear(){if(meshes){gl.viewport(0,0,view.width,view.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}},
-    clearDepth(){if(meshes)gl.clear(gl.DEPTH_BUFFER_BIT)},
+    clear(){if(meshes){depthSlot=0;gl.viewport(0,0,view.width,view.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)}},
+    clearDepth(){
+      if(!meshes)return;
+      if(!layered){gl.clear(gl.DEPTH_BUFFER_BIT);return}
+      if(depthSlot===24){gl.clear(gl.DEPTH_BUFFER_BIT);depthSlot=0}
+      const end=1-depthSlot++/24;
+      gl.depthRange(end-.04,end);
+    },
     paint(id,x,y,sx,sy,data){
       const item=meshes[id];
       gl.bindVertexArray(item.vao);

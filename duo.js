@@ -379,6 +379,13 @@ function createDuo(ledge) {
   }
   let frame=0,last=0,time=0,inside=false;
   function tick(now){
+    if(window.compactHome && last){
+      const gap=now-last;
+      // Yield to the scrolling compositor and avoid two GPU submissions on one tick.
+      if(gap<15 || (gap<32 && now<mobileFrames.busyUntil) || (gap<44 && mobileFrames.homeFrame===now)){
+        frame=requestAnimationFrame(tick);return;
+      }
+    }
     const dt=last?min(.067,(now-last)*.001):0;
     if(greeting<5.2){
       if(greeting<2.8&&greeting+dt>=2.8)window.dispatchEvent(new Event('ledge-greeting'));
@@ -393,11 +400,11 @@ function createDuo(ledge) {
     if(still.matches||!rig.active)draw(0);
     else frame=requestAnimationFrame(tick);
   }
-  new IntersectionObserver(([e])=>{inside=e.isIntersecting;sync()},{threshold:0}).observe(ledge);
+  new IntersectionObserver(([e])=>{inside=e.isIntersecting;mobileFrames.overlap=inside;sync()},{threshold:0}).observe(ledge);
   document.addEventListener('visibilitychange',sync);
   still.addEventListener('change',sync);
   layout();
-  new ResizeObserver(()=>{layout();sync()}).observe(ledge);
+  new ResizeObserver(()=>{if(W!==ledge.clientWidth||H!==ledge.clientHeight){layout();sync()}}).observe(ledge);
 }
 let watchingLedge=false;
 function watchLedge(){

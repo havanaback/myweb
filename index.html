@@ -30,11 +30,11 @@ if(location.protocol.startsWith('http') && 'DecompressionStream' in window){
 <script src="badge.js?v=ondemand1" defer></script>
 <script src="sky.js" defer></script>
 <script src="weather-fx.js?v=battle" defer></script>
-<script src="rig.js?v=pack2" defer fetchpriority="high"></script>
+<script src="rig.js?v=depth3" defer fetchpriority="high"></script>
 <script src="heroes.js?v=mobile1" defer fetchpriority="high"></script>
-<script src="script.js?v=fineRain3" defer fetchpriority="high"></script>
+<script src="script.js?v=fold4" defer fetchpriority="high"></script>
 <script defer src="GardenMeadowEngine.js"></script>
-<script defer src="duo.js?v=ledge2"></script>
+<script defer src="duo.js?v=fold4"></script>
 <script type="text/plain" data-later="retro/RetroComputerCordEngine.js"></script>
 <script type="text/plain" data-later="retro/start.js"></script>
 <link rel="stylesheet" href="retro/thought.css">
@@ -94,22 +94,44 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if(window.compactHome && window.meshDownload)window.meshDownload.then(effects);
   else effects();
-  function startSections(){
-    removeEventListener('scroll',startSections);
-    document.querySelector('#quick-menu').removeEventListener('click',startSections);
-    removeEventListener('touchmove',startSections);
-    for(const item of document.querySelectorAll('script[data-later]')){
+  function loadScripts(items){
+    for(const item of items){
       const tag=document.createElement('script');
       tag.async=false;
       tag.src=item.dataset.later;
       document.head.append(tag);
     }
   }
+  let pending;
+  const menu=document.querySelector('#quick-menu');
+  function afterScroll(){
+    clearTimeout(pending);
+    pending=setTimeout(startSections,170);
+  }
+  function startSections(){
+    clearTimeout(pending);
+    removeEventListener('scroll',afterScroll);
+    menu.removeEventListener('beforetoggle',startSections);
+    document.querySelector('#quick-menu').removeEventListener('click',startSections);
+
+    const scripts=[...document.querySelectorAll('script[data-later]')];
+    if(!window.compactHome){loadScripts(scripts);return}
+    // Keep menu preview handlers available but postpone the lower 3D scenes.
+    const lower=scripts.filter(el=>/^(island\/|3d-loader)/.test(el.dataset.later));
+    loadScripts(scripts.filter(el=>!lower.includes(el)));
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(e=>e.isIntersecting)){observer.disconnect();loadScripts(lower)}
+    },{rootMargin:'900px 0px'});
+    for(const id of ['portfolio','dream','gummy','jelly']){
+      const region=document.getElementById(id);
+      if(region)observer.observe(region);
+    }
+  }
   if(!window.compactHome||scrollY||location.hash)startSections();
   else{
     document.querySelector('#quick-menu').addEventListener('click',startSections);
-    addEventListener('scroll',startSections,{passive:true});
-    addEventListener('touchmove',startSections,{passive:true});
+    menu.addEventListener('beforetoggle',startSections);
+    addEventListener('scroll',afterScroll,{passive:true});
   }
 });
 </script>
