@@ -26,7 +26,7 @@ if(location.protocol.startsWith('http') && 'DecompressionStream' in window){
 <script src="weather-fx.js?v=battle" defer></script>
 <script src="rig.js?v=pack1" defer></script>
 <script src="heroes.js?v=mobile1" defer fetchpriority="high"></script>
-<script src="script.js?v=rainbow2" defer fetchpriority="high"></script>
+<script src="script.js?v=fineRain3" defer fetchpriority="high"></script>
 <script src="GardenMeadowEngine.js" defer></script>
 <script src="duo.js?v=lazy1" defer></script>
 <script src="retro/RetroComputerCordEngine.js" defer></script>
@@ -416,7 +416,7 @@ if((!location.hash||location.hash==='#home')&&!matchMedia('(prefers-reduced-moti
   <label class="weather-choice">Weather
     <select id="weather-mode">
       <option value="auto">Auto</option>
-      <option value="rain" selected>Rainbow rain</option>
+      <option value="rain" selected>Rain</option>
       <option value="sun">Sunny</option>
       <option value="hail">Hail</option>
       <option value="snow">Snow</option>
@@ -424,11 +424,11 @@ if((!location.hash||location.hash==='#home')&&!matchMedia('(prefers-reduced-moti
     </select>
   </label>
   <div class="rain-level">
-  <label for="rain-size">Rain density</label><output for="rain-size">50</output>
+  <label for="rain-size">Rain intensity</label><output for="rain-size">50</output>
   <div class="rain-row">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3C10 7 6 11 6 15a6 6 0 0 0 12 0c0-4-4-8-6-12Z"/></svg>
     <div class="rain-track">
-      <input id="rain-size" aria-label="Rain density" type="range" min="0" max="100" value="50">
+      <input id="rain-size" aria-label="Rain intensity" type="range" min="0" max="100" value="50">
       <span class="rain-lens"></span>
     </div>
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 14a4.5 4.5 0 0 1 0-9A6 6 0 0 1 17 7a3.5 3.5 0 1 1 1 7H6ZM7 17l-1 3m6-3-1 3m6-3-1 3"/></svg>
