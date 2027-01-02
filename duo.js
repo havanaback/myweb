@@ -17,7 +17,7 @@ function createDuo(ledge) {
   const paper=layer(), view=layer(), ctx=paper.getContext('2d');
   const front=layer(),fx=front.getContext('2d');
   let W,H,scale,base,range;
-  const fallback=['kid','storm'].map(name=>{const img=new Image();img.src='assets/duo/'+name+'8.png';return img});
+  const fallback=['kid','storm'].map(name=>{const img=new Image();img.onload=()=>{if(!rig.active)sync()};img.dataset.url='assets/duo/'+name+'8.png';return img});
   const {sin,cos,PI,abs,min,max}=Math;
   const clamp=x=>max(0,min(1,x));
   const mix=(a,b,t)=>a+(b-a)*t;
@@ -29,7 +29,7 @@ function createDuo(ledge) {
   function layout(){
     W=ledge.clientWidth;
     H=ledge.clientHeight;
-    const ratio=min(2.5,max(2,devicePixelRatio));
+    const ratio=window.compactHome?min(1.5,devicePixelRatio):min(2.5,max(2,devicePixelRatio));
     for(const el of [view,paper,front]){
       el.style.height=H+'px';
       el.width=Math.round(W*ratio);el.height=Math.round(H*ratio);
@@ -389,24 +389,28 @@ function createDuo(ledge) {
   function sync(){
     cancelAnimationFrame(frame);last=0;
     if(!inside||document.hidden)return;
+    if(!rig.active)for(const img of fallback)if(!img.src)img.src=img.dataset.url;
     if(still.matches||!rig.active)draw(0);
     else frame=requestAnimationFrame(tick);
   }
-  new IntersectionObserver(([e])=>{inside=e.intersectionRatio>=.65;sync()},{threshold:[0,.65]}).observe(ledge);
+  new IntersectionObserver(([e])=>{inside=e.isIntersecting;sync()},{threshold:0}).observe(ledge);
   document.addEventListener('visibilitychange',sync);
   still.addEventListener('change',sync);
   layout();
   new ResizeObserver(()=>{layout();sync()}).observe(ledge);
 }
+let watchingLedge=false;
 function watchLedge(){
-  if(scrollY<1)return;
+  if(watchingLedge)return;
+  if(scrollY<1&&!window.ledgeMeshes)return;
+  watchingLedge=true;
   window.removeEventListener('scroll',watchLedge);
   const observer=new IntersectionObserver(([entry])=>{
     if(!entry.isIntersecting)return;
     observer.disconnect();
     createDuo(entry.target);
-  },{rootMargin:'240px 0px'});
+  },{rootMargin:window.compactHome?'1200px 0px':'240px 0px'});
   observer.observe(document.querySelector('.studio-ledge'));
 }
 window.addEventListener('scroll',watchLedge,{passive:true});
-watchLedge();
+if(window.ledgeMeshes)window.ledgeMeshes.then(watchLedge);else watchLedge();

@@ -59,6 +59,11 @@ function createRig(view,names,ready,bind){
     return result;
   }
   async function loadAll(){
+    if(!bind&&window.ledgeMeshes){
+      const buffer=await window.ledgeMeshes;
+      delete window.ledgeMeshes;
+      if(buffer)try{return unpack(buffer)}catch(e){console.warn(e)}
+    }
     if(bind&&window.homeMeshes){
       const buffer=await window.homeMeshes;
       delete window.homeMeshes;

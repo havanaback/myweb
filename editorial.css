@@ -37,23 +37,23 @@ main #education li::marker,main .page summary::marker{color:var(--secondary)}
   #home .intro .headline{font-size:10.3vw;margin-bottom:16px}
   #home .intro p{font-size:clamp(12px,3.77vw,16px);letter-spacing:-.012em}
 }
-@supports (background-clip:text) or (-webkit-background-clip:text){
-  #home .intro .headline{
-    --metal:#a76b13;
-    --shine:#ffda77;
-    width:fit-content;
-    background:linear-gradient(110deg,var(--ink) 36%,var(--metal) 46%,var(--shine) 49%,#fff1b3 50%,var(--shine) 51%,var(--metal) 55%,var(--ink) 64%) 100% 50% / 310% 100% no-repeat;
-    -webkit-background-clip:text;
-    background-clip:text;
-    color:transparent;
+/* Keep both text runs opaque even when WebKit drops the animated layer. */
+#home .intro .headline [data-ink]{
+  position:relative;display:inline-block;white-space:nowrap;color:var(--ink);font:inherit
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  @supports (background-clip:text) or (-webkit-background-clip:text){
+    #home .intro .headline [data-ink]::before{
+      content:attr(data-ink);position:absolute;inset:0;pointer-events:none;
+      background:linear-gradient(110deg,transparent 32%,#bb8226 46%,#ffe598 50%,#bb8226 54%,transparent 68%) 100% 50% / 220% 100% no-repeat;
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+      animation:goldlight 6s linear infinite;
+    }
+    #home .intro .headline em[data-ink]::before{animation-delay:1.25s}
   }
-  html[data-theme=dark] #home .intro .headline{--metal:#dc9630;--shine:#ffd361}
-  #home .intro .headline em{color:inherit}
-  @media (prefers-reduced-motion:no-preference){
-    #home .intro .headline{animation:goldlight 6s linear infinite}
-  }
-  @keyframes goldlight{0%{background-position:100% 50%}80%,100%{background-position:0% 50%}}
-  @media (forced-colors:active){
-    #home .intro .headline{color:CanvasText;background:none;animation:none}
-  }
+}
+@keyframes goldlight{
+  0%{background-position:100% 50%;opacity:0}
+  7%,35%{opacity:1}
+  42%,100%{background-position:0% 50%;opacity:0}
 }

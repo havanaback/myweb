@@ -7,38 +7,44 @@
 <script>
 window.compactHome=matchMedia('(max-width: 760px), (pointer: coarse)').matches||!!navigator.connection?.saveData;
 if(location.protocol.startsWith('http') && 'DecompressionStream' in window){
-  window.homeMeshes=fetch(window.compactHome?'assets/duo/mobile-v1.bin':'assets/duo/home-v1.bin',{priority:'high'})
+  window.homeMeshes=fetch(window.compactHome?'assets/duo/mobile-v2.bin':'assets/duo/home-v1.bin',{priority:'high'})
     .then(r=>r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():null)
     .catch(()=>null);
+  window.meshDownload=window.homeMeshes.then(()=>true);
+  if(window.compactHome){
+    window.ledgeMeshes=window.meshDownload.then(()=>fetch('assets/duo/ledge-v1.bin'))
+      .then(r=>r.ok?new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():null)
+      .catch(()=>null);
+  }
 }
 </script>
 <link rel="icon" type="image/png" href="./icon.png">
 <meta name="description" content="这里记录了我的后端开发与系统运维实习、AI 应用项目，以及我做的游戏和写的小说。">
-<script defer src="theme-sweep.js"></script>
-<script src="theme.js?v=type1"></script>
+
+<script defer src="theme.js?v=type1"></script>
 <script src="entrance.js?v=ink3" defer></script>
 <link rel="stylesheet" href="styles.css?v=type2">
 <link rel="stylesheet" href="tactile/TactilePushButton.css">
 <link rel="stylesheet" href="badge.css?v=nav-row">
-<script src="badge-glass/engine.js" defer></script>
+
 <script src="badge.js?v=ondemand1" defer></script>
 <script src="sky.js" defer></script>
 <script src="weather-fx.js?v=battle" defer></script>
-<script src="rig.js?v=pack1" defer></script>
+<script src="rig.js?v=pack2" defer fetchpriority="high"></script>
 <script src="heroes.js?v=mobile1" defer fetchpriority="high"></script>
 <script src="script.js?v=fineRain3" defer fetchpriority="high"></script>
-<script src="GardenMeadowEngine.js" defer></script>
-<script src="duo.js?v=lazy1" defer></script>
-<script src="retro/RetroComputerCordEngine.js" defer></script>
-<script src="retro/start.js" defer></script>
+<script defer src="GardenMeadowEngine.js"></script>
+<script defer src="duo.js?v=ledge2"></script>
+<script type="text/plain" data-later="retro/RetroComputerCordEngine.js"></script>
+<script type="text/plain" data-later="retro/start.js"></script>
 <link rel="stylesheet" href="retro/thought.css">
-<script src="retro/thought.js" defer></script>
+<script type="text/plain" data-later="retro/thought.js"></script>
 <link rel="stylesheet" href="portfolio/studio.css?v=ledge1">
 <script src="SelectionFlowerEngine.js" defer></script>
 <script src="ParticleScroll.js" defer></script>
 <script src="InlineTextMorph.js" defer></script>
 <link rel="stylesheet" href="portfolio/orbit.css?v=cat1">
-<script src="portfolio/orbit.js?v=cat1" defer></script>
+<script type="text/plain" data-later="portfolio/orbit.js?v=cat1"></script>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
   const gallery=document.getElementById('gallery');
@@ -62,8 +68,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   new MutationObserver(()=>{if(!gallery.hidden)loadGallery()}).observe(gallery,{attributes:true,attributeFilter:['hidden']});
 });
 </script>
-<script src="lookbook.js" defer></script>
-<script src="portfolio/studio.js?v=codex12" defer></script>
+<script type="text/plain" data-later="lookbook.js"></script>
+<script type="text/plain" data-later="portfolio/studio.js?v=codex12"></script>
 <script src="burn.js" defer></script>
 <link rel="stylesheet" href="extras.css?v=jelly1">
 <script defer src="extras.js?v=face-png1"></script>
@@ -72,8 +78,41 @@ document.addEventListener('DOMContentLoaded',()=>{
 <link rel="stylesheet" href="cat/cursor.css?v=2">
 <script defer src="cat/cursor.js?v=3"></script>
 <script>document.addEventListener('DOMContentLoaded',()=>mountGitHubCat(document.querySelector('.repo-star')))</script>
-<link rel="stylesheet" href="island/style.css?v=3d1"><link rel="stylesheet" href="gummy/style.css?v=4"><script defer src="island/clock.js"></script><script defer src="3d-loader.js?v=mobile1"></script>
-<link rel="stylesheet" href="editorial.css?v=gold3">
+<link rel="stylesheet" href="island/style.css?v=3d1"><link rel="stylesheet" href="gummy/style.css?v=4"><script type="text/plain" data-later="island/clock.js"></script><script type="text/plain" data-later="3d-loader.js?v=mobile1"></script>
+
+
+<link rel="stylesheet" href="editorial.css?v=solid4">
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+  // Let the first scene finish downloading before optional glass effects.
+  function effects(){
+    for(const src of ['theme-sweep.js','badge-glass/engine.js']){
+      const tag=document.createElement('script');
+      tag.src=src;
+      document.head.append(tag);
+    }
+  }
+  if(window.compactHome && window.meshDownload)window.meshDownload.then(effects);
+  else effects();
+  function startSections(){
+    removeEventListener('scroll',startSections);
+    document.querySelector('#quick-menu').removeEventListener('click',startSections);
+    removeEventListener('touchmove',startSections);
+    for(const item of document.querySelectorAll('script[data-later]')){
+      const tag=document.createElement('script');
+      tag.async=false;
+      tag.src=item.dataset.later;
+      document.head.append(tag);
+    }
+  }
+  if(!window.compactHome||scrollY||location.hash)startSections();
+  else{
+    document.querySelector('#quick-menu').addEventListener('click',startSections);
+    addEventListener('scroll',startSections,{passive:true});
+    addEventListener('touchmove',startSections,{passive:true});
+  }
+});
+</script>
 </head>
 <body>
 <button id="entrance" type="button" aria-label="跳过推门开场" hidden></button>
@@ -88,7 +127,7 @@ if((!location.hash||location.hash==='#home')&&!matchMedia('(prefers-reduced-moti
 <section id="home" aria-label="个人介绍">
 <canvas aria-hidden="true"></canvas>
 <div class="intro">
-<h1 class="headline">写代码<em>也写故事</em></h1>
+<h1 class="headline" aria-label="写代码 也写故事"><span data-ink="写代码">写代码</span><em data-ink="也写故事">也写故事</em></h1>
 <p>我是 Havana，做游戏，也写小说。<br>偶尔带上相机，去街头收集故事。</p>
 <nav>
 <button type="button" id="badge-open" class="tactile-push" aria-haspopup="dialog" aria-controls="badge-dialog"><span class="tactile-face"><span class="tactile-label">工牌</span></span></button>
@@ -175,7 +214,7 @@ if((!location.hash||location.hash==='#home')&&!matchMedia('(prefers-reduced-moti
       </div>
     </div>
     <div class="mac-dock" aria-hidden="true">
-      <button aria-label="飞书" title="飞书"><img src="portfolio/feishu.png" alt=""></button>
+      <button aria-label="飞书" title="飞书"><img loading="lazy" fetchpriority="low" src="portfolio/feishu.png" alt=""></button>
       <button aria-label="作品库" title="作品库"><img src="icon.png" alt=""></button>
       <button aria-label="Codex" title="Codex"><svg viewBox="0 0 64 64"><defs><linearGradient id="cx" x2=".3" y2="1"><stop stop-color="#e5dfff"/><stop offset=".5" stop-color="#797dfd"/><stop offset="1" stop-color="#2537de"/></linearGradient></defs><rect width="64" height="64" fill="#222328"/><path fill="url(#cx)" d="M18 55Q8 53 8 42Q-1 30 11 20Q14 2 32 9Q47 5 51 20Q65 26 56 42Q56 55 42 55Q30 63 18 55"/><path d="m19 26 5 7-5 7m12-1h13" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <button aria-label="Claude" title="Claude"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#d87754"/><g stroke="#fff4e8" stroke-linecap="round" stroke-width="4"><path d="M10 30l44 5M15 17l35 31M24 10l16 45M37 11 26 54M50 17 14 46M54 24 11 39M46 11 19 53M11 23l42 20"/></g></svg></button>
